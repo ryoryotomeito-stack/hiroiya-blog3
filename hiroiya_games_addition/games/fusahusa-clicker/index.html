@@ -1,0 +1,3113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ふさふさクリッカー DX - 銀河開拓エディション</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #e6f0ea;
+  --panel: #f6faf7;
+  --card: #ffffff;
+  --card-poor: #edf3ef;
+  --ink: #142b27;
+  --muted: #587068;
+  --line: #cddcd3;
+  --accent: #18835a;
+  --accent-light: #e2f5ed;
+  --disc: #d3e7dd;
+  --hover: #f0f9f5;
+  --gold: #b87a00;
+  --gold-light: #fff8e6;
+  --blue: #1a6fa8;
+  --blue-light: #e6f2fa;
+  --purple: #6b46c1;
+  --purple-light: #f3ebff;
+  --red: #c53030;
+  --red-light: #fff5f5;
+  --shadow-soft: 0 8px 26px rgba(20,43,39,.07);
+  --skin: #f3c9a4;
+  --skin2: #dca27a;
+  --hair: #2a1b12;
+  --shirt: #2f5d50;
+  --font-display: 'Dela Gothic One', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+  --font-body: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', system-ui, sans-serif;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 14px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  transition: background-color 0.4s;
+}
+body.fever-mode { background: #fdf3d7; }
+body.click-frenzy-mode { background: #fae8ff; }
+
+.app {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.16fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---- 左ステージ（クリック・育成エリア） ---- */
+.stage {
+  position: sticky;
+  top: 14px;
+  min-width: 0;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 16px 18px;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+body.fever-mode .stage {
+  border: 2px solid #ecc94b;
+  box-shadow: 0 0 24px rgba(236, 201, 75, 0.45);
+}
+body.click-frenzy-mode .stage {
+  border: 2px solid #d946ef;
+  box-shadow: 0 0 24px rgba(217, 70, 239, 0.4);
+}
+
+.stage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.title-wrap { text-align: left; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.02rem;
+  margin: 0;
+  letter-spacing: .02em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.rebirth-tag {
+  font-family: var(--font-body);
+  font-size: .68rem;
+  font-weight: 900;
+  background: var(--gold);
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.god-tag {
+  font-family: var(--font-body);
+  font-size: .68rem;
+  font-weight: 900;
+  background: var(--purple);
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.lead { margin: 1px 0 0; color: var(--muted); font-size: .75rem; }
+
+.audio-controls { display: flex; gap: 5px; flex-shrink: 0; }
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+  border-radius: 99px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+}
+.audio-btn:hover { border-color: var(--accent); color: var(--ink); }
+.audio-btn.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+/* アクティブバフ表示 */
+.buff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.buff-pill {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+  color: #fff;
+  font-size: .73rem;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 99px;
+  animation: pulseFever 0.8s infinite alternate;
+}
+.buff-pill.cf {
+  background: linear-gradient(90deg, #c026d3, #7e22ce);
+}
+@keyframes pulseFever {
+  from { transform: scale(0.98); }
+  to { transform: scale(1.03); }
+}
+
+.count {
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 5px;
+}
+#hair {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 5.2vw, 2.7rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.08s ease-out;
+}
+#hair.bump { transform: scale(1.06); color: var(--accent); }
+.unit { color: var(--muted); font-size: .95rem; font-weight: 700; }
+
+.chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .76rem;
+}
+.chip-pill {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 2px 9px;
+}
+.chip-pill.soul {
+  background: var(--gold-light);
+  border-color: #e6c675;
+  color: var(--gold);
+}
+.chip-pill.god {
+  background: var(--purple-light);
+  border-color: #c4b5fd;
+  color: var(--purple);
+}
+.chips b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.chip-pill.soul b { color: var(--gold); }
+.chip-pill.god b { color: var(--purple); }
+
+.headwrap { position: relative; width: min(100%, 285px); margin: 8px auto 0; }
+.headwrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 88%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--disc);
+  transition: background-color 0.4s;
+}
+body.fever-mode .headwrap::before { background: #fde68a; }
+body.click-frenzy-mode .headwrap::before { background: #f5d0fe; }
+
+.head {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 24px;
+}
+.head:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+canvas { display: block; width: 100%; aspect-ratio: 360 / 380; }
+
+/* 黄金の毛根（ラッキー出現アイテム） */
+.golden-hair {
+  position: fixed;
+  z-index: 999;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.9), 0 4px 12px rgba(0,0,0,0.25);
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: floatGolden 1.1s ease-in-out infinite alternate;
+  user-select: none;
+}
+@keyframes floatGolden {
+  from { transform: translateY(0) scale(1) rotate(-8deg); }
+  to { transform: translateY(-10px) scale(1.14) rotate(8deg); }
+}
+
+/* 抜け毛の使徒（虫・クリック退治で毛量ボーナス＆貯金回収） */
+.shed-pest {
+  position: absolute;
+  z-index: 4;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #c53030;
+  background: #fff5f5;
+  box-shadow: 0 2px 8px rgba(197, 48, 48, 0.35);
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: wigglePest 0.5s ease-in-out infinite alternate;
+  user-select: none;
+}
+@keyframes wigglePest {
+  from { transform: translate(-50%, -50%) rotate(-12deg) scale(0.96); }
+  to { transform: translate(-50%, -50%) rotate(12deg) scale(1.06); }
+}
+
+.pop {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--accent);
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(255,255,255,0.95), 0 0 2px #fff;
+  animation: rise .85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 5;
+}
+.pop.crit {
+  color: #d97706;
+  font-size: 1.42rem;
+  text-shadow: 0 2px 10px rgba(251, 191, 36, 0.6), 0 0 3px #fff;
+}
+.pop.frenzy {
+  color: #a21caf;
+  font-size: 1.45rem;
+}
+@keyframes rise {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -75%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(0.95); }
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0.75;
+  animation: rippleOut 0.55s ease-out forwards;
+  z-index: 2;
+}
+.ripple.crit { border-color: #f59e0b; border-width: 4px; }
+@keyframes rippleOut {
+  to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+}
+
+.stagebar { margin: 6px auto 0; width: min(100%, 310px); }
+.stagename { font-family: var(--font-display); font-size: .96rem; }
+.track { height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), #2bb673);
+  border-radius: 99px;
+  transition: width .2s;
+}
+.track.legend i { background: linear-gradient(90deg, #d97706, #ec4899, #8b5cf6); }
+.next { margin-top: 4px; color: var(--muted); font-size: .75rem; min-height: 1.3em; }
+.toast { margin: 5px 0 0; min-height: 1.4em; color: var(--gold); font-weight: 700; font-size: .82rem; }
+.foot { margin: 2px 0 0; color: var(--muted); font-size: .71rem; font-variant-numeric: tabular-nums; }
+
+/* ---- 右パネル ---- */
+.shop {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 14px 16px 22px;
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  box-shadow: 0 4px 16px rgba(20, 43, 39, 0.04);
+}
+.shop-tabs {
+  position: sticky;
+  top: -12px;
+  z-index: 6;
+  background: var(--panel);
+  padding: 6px 0 9px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.tab-btn {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+  border-radius: 11px;
+  padding: 8px 3px;
+  font: inherit;
+  font-size: .73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.tab-btn:hover { border-color: var(--accent); color: var(--ink); }
+.tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tab-btn.battle-tab.active { background: var(--red); border-color: var(--red); }
+.tab-btn.rebirth-tab.active { background: var(--gold); border-color: var(--gold); }
+.tab-btn.god-tab.active { background: var(--purple); border-color: var(--purple); }
+
+.tab-badge {
+  display: inline-block;
+  margin-left: 2px;
+  background: var(--accent);
+  color: #fff;
+  font-size: .63rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 99px;
+  vertical-align: middle;
+}
+.tab-badge:empty { display: none; }
+
+/* まとめ買い＆お祈りバー */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.bulk-label { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.bulk-btns { display: flex; gap: 4px; }
+.bulk-btn {
+  background: var(--card-poor);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bulk-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.shop-section { margin-top: 14px; }
+.shop-section .sec-head{padding:9px 12px;border:1px solid rgba(24,131,90,.08)}
+.shop-section .sec-title{font-size:.92rem}
+.shop-section:first-of-type { margin-top: 4px; }
+.shop-section[hidden] { display: none !important; }
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--accent-light);
+}
+.sec-head.fac-head { background: var(--blue-light); }
+.sec-head.res-head { background: var(--purple-light); }
+.sec-head.battle-head { background: var(--red-light); }
+.sec-head.rebirth-head { background: var(--gold-light); }
+
+.sec-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .88rem;
+  font-weight: 900;
+  margin: 0;
+  color: var(--accent);
+}
+.sec-head.fac-head .sec-title { color: var(--blue); }
+.sec-head.res-head .sec-title { color: var(--purple); }
+.sec-head.battle-head .sec-title { color: var(--red); }
+.sec-head.rebirth-head .sec-title { color: var(--gold); }
+.sec-sub { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 500; }
+
+.item-list { display: flex; flex-direction: column; gap: 7px; }
+
+.item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 13px;
+  padding: 8px 11px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(24, 131, 90, 0.08);
+  transition: transform .1s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.item.fac-item { border-color: var(--blue); box-shadow: 0 2px 6px rgba(26, 111, 168, 0.08); }
+.item.res-item { border-color: var(--purple); box-shadow: 0 2px 6px rgba(107, 70, 193, 0.08); }
+.item:hover:not(.poor):not(.done) { background: var(--hover); transform: translateY(-1px); }
+.item:active:not(.poor):not(.done) { transform: scale(0.985); }
+
+.item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.fac-item .item-icon { background: var(--blue-light); }
+.res-item .item-icon { background: var(--purple-light); }
+
+.item-body { min-width: 0; }
+.item-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.name { font-weight: 900; font-size: .88rem; color: var(--ink); }
+.lvl-badge {
+  display: inline-block;
+  background: var(--ink);
+  color: #fff;
+  font-size: .67rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.mult-badge {
+  display: inline-block;
+  background: var(--gold-light);
+  color: var(--gold);
+  border: 1px solid #ecc94b;
+  font-size: .64rem;
+  font-weight: 900;
+  padding: 0 5px;
+  border-radius: 5px;
+}
+.desc { display: block; margin-top: 2px; color: var(--accent); font-weight: 700; font-size: .77rem; }
+.fac-item .desc { color: var(--blue); }
+.res-item .desc { color: var(--purple); }
+.mile-hint { display: block; font-size: .67rem; color: var(--muted); margin-top: 1px; }
+
+.cost-box { text-align: right; flex-shrink: 0; }
+.cost-pill {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 900;
+  font-size: .8rem;
+  padding: 5px 9px;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fac-item .cost-pill { background: var(--blue); }
+.res-item .cost-pill { background: var(--purple); }
+.cost-pill small { font-weight: 500; font-size: .69rem; margin-left: 1px; }
+.cost-sub { display: block; margin-top: 2px; font-size: .66rem; font-weight: 700; color: var(--accent); }
+.fac-item .cost-sub { color: var(--blue); }
+.res-item .cost-sub { color: var(--purple); }
+
+.item.poor {
+  background: var(--card-poor);
+  border-color: var(--line);
+  border-width: 1.5px;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.item.poor .item-icon { filter: grayscale(0.7); opacity: 0.65; }
+.item.poor .name { color: var(--muted); font-weight: 700; }
+.item.poor .lvl-badge { background: #8fa39b; }
+.item.poor .desc { color: var(--muted); font-weight: 500; }
+.item.poor .cost-pill { background: #dce6e0; color: var(--muted); }
+.item.poor .cost-sub { color: var(--muted); font-weight: 500; }
+
+.item.done {
+  background: var(--gold-light);
+  border-color: #e6c675;
+  border-width: 1.5px;
+  box-shadow: none;
+  cursor: default;
+}
+.item.done .name { color: var(--gold); }
+.item.done .desc { color: #8c620a; }
+.item.done .cost-pill { background: var(--gold); color: #fff; }
+.item.done .cost-sub { color: var(--gold); }
+
+/* ---- 🪷 神育成＆おみくじ・ガチャ・実績エリア ---- */
+.god-card {
+  background: linear-gradient(180deg, #faf5ff 0%, #f3ebff 100%);
+  border: 2px solid #c4b5fd;
+  border-radius: 16px;
+  padding: 13px;
+  margin-bottom: 12px;
+}
+.god-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.god-stat-box {
+  background: #fff;
+  border: 1px solid #ddd6fe;
+  border-radius: 11px;
+  padding: 8px;
+  text-align: center;
+}
+.god-stat-val {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--purple);
+}
+.god-stat-lbl {
+  font-size: .7rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.gacha-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btn-gacha {
+  border: 0;
+  border-radius: 11px;
+  padding: 10px 8px;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(90deg, #7c3aed, #6d28d9);
+  box-shadow: 0 3px 0 #4c1d95;
+  cursor: pointer;
+}
+.btn-gacha:disabled {
+  background: #cbd5e0;
+  color: #718096;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.btn-gacha.omikuji {
+  background: linear-gradient(90deg, #e11d48, #be123c);
+  box-shadow: 0 3px 0 #881337;
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+.ach-box {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  padding: 8px;
+  opacity: 0.55;
+}
+.ach-box.unlocked {
+  opacity: 1;
+  background: var(--gold-light);
+  border-color: #ecc94b;
+}
+.ach-title { font-weight: 900; font-size: .78rem; }
+.ach-desc { font-size: .68rem; color: var(--muted); margin-top: 2px; }
+
+
+/* ---- バトルRPGリニューアル ---- */
+.battle-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 10px}
+.battle-summary>div{background:#fff;border:1px solid #f3c6c6;border-radius:11px;padding:7px 9px;text-align:center;min-width:0}
+.battle-summary span{display:block;color:var(--muted);font-size:.66rem;font-weight:700}
+.battle-summary b{display:block;color:#9f2424;font-family:var(--font-display);font-size:1rem;overflow-wrap:anywhere}
+.hp-label{display:flex;justify-content:space-between;gap:4px;margin-top:8px;font-size:.68rem;color:var(--muted)}
+.hp-label b{color:var(--ink);font-variant-numeric:tabular-nums}
+.battle-upgrade-wrap{background:linear-gradient(145deg,#fff,#fff7f2);border:1px solid #f0c8b8;border-radius:16px;padding:12px;margin:0 0 14px}
+.battle-upgrade-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.battle-upgrade-heading b{display:block;font-size:.9rem}
+.battle-upgrade-heading small{display:block;color:var(--muted);font-size:.68rem;margin-top:2px}
+.battle-upgrade-heading>span{font-size:.65rem;font-weight:900;color:#9f2424;background:#fee2e2;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.battle-upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.battle-upgrade{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto auto;column-gap:7px;align-items:center;text-align:left;background:#fff;border:1px solid #e8c8bd;border-radius:11px;padding:8px;color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;min-width:0}
+.battle-upgrade:hover{border-color:#dc6b56;background:#fffaf8;transform:translateY(-1px)}
+.battle-upgrade:active{transform:translateY(1px)}
+.battle-upgrade>span{grid-row:1/4;font-size:1.45rem;text-align:center}
+.battle-upgrade b{font-size:.73rem;line-height:1.3}
+.battle-upgrade small{font-size:.64rem;color:var(--muted);margin-top:2px}
+.battle-upgrade em{font-style:normal;color:#a33b25;font-size:.65rem;font-weight:900;margin-top:3px}
+@media(max-width:760px){.battle-upgrade-grid{grid-template-columns:1fr 1fr}.battle-summary b{font-size:.84rem}}
+@media(max-width:420px){.battle-upgrade-grid{grid-template-columns:1fr}.battle-arena{gap:5px;padding:9px 5px}.fighter-emoji{font-size:1.9rem}.battle-card{padding:10px}}
+
+/* ---- ⚔️ バトル・✨ 転生・🏆 順位 ---- */
+.battle-card {
+  background: var(--card);
+  border: 2px solid #feb2b2;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.battle-arena {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, #fff5f5 0%, #f0fff4 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 8px;
+  margin-bottom: 10px;
+}
+.fighter-box { min-width: 0; }
+.fighter-emoji { font-size: 2.3rem; line-height: 1.1; display: inline-block; transition: transform .15s; }
+.fighter-emoji.hit { animation: shake 0.3s ease-in-out; }
+.fighter-emoji.atk { transform: scale(1.25) rotate(8deg); }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-6deg); }
+  75% { transform: translateX(6px) rotate(6deg); }
+}
+.fighter-name { font-weight: 900; font-size: .85rem; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fighter-stat { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vs-badge {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--red);
+  background: #fff;
+  border: 2px solid #feb2b2;
+  border-radius: 99px;
+  padding: 4px 9px;
+}
+.hp-bar {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+.hp-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width .15s;
+}
+.hp-bar.enemy i { background: var(--red); }
+
+.battle-log {
+  background: #1a202c;
+  color: #f7fafc;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: .78rem;
+  min-height: 54px;
+  max-height: 84px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+.battle-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-battle {
+  border: 0;
+  border-radius: 11px;
+  padding: 10px 8px;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 900;
+  cursor: pointer;
+  color: #fff;
+  background: var(--red);
+  box-shadow: 0 3px 0 #9b2c2c;
+  transition: transform .08s;
+}
+.btn-battle:active { transform: translateY(2px); box-shadow: 0 1px 0 #9b2c2c; }
+.btn-battle.auto-btn { background: var(--ink); box-shadow: 0 3px 0 #000; }
+.btn-battle.auto-btn.on { background: var(--accent); box-shadow: 0 3px 0 #115e40; }
+
+.rebirth-card {
+  background: linear-gradient(180deg, #fffdf5 0%, #fff6db 100%);
+  border: 2px solid #ecc94b;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.soul-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ecc94b;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.soul-num { font-family: var(--font-display); font-size: 1.35rem; color: var(--gold); }
+.btn-rebirth {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(90deg, #d69e2e, #b7791f);
+  cursor: pointer;
+  box-shadow: 0 3px 0 #975a16;
+  margin-bottom: 6px;
+}
+.btn-rebirth:disabled {
+  background: #cbd5e0;
+  color: #718096;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.rank-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.name-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.input-box {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: .84rem;
+}
+.btn-sm {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-sm.sec { background: var(--ink); }
+.code-box {
+  width: 100%;
+  height: 54px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 8px;
+  font-family: monospace;
+  font-size: .74rem;
+  resize: none;
+  margin-bottom: 6px;
+  background: var(--panel);
+}
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+}
+.rank-table th {
+  text-align: left;
+  color: var(--muted);
+  font-size: .74rem;
+  padding: 4px 6px;
+  border-bottom: 1.5px solid var(--line);
+}
+.rank-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.rank-row.me { background: var(--accent-light); font-weight: 900; }
+.rank-row.friend { background: var(--gold-light); }
+.rank-badge {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 99px;
+  font-weight: 900;
+  font-size: .75rem;
+  background: var(--line);
+}
+.rank-1 { background: #ecc94b; color: #fff; }
+.rank-2 { background: #a0aec0; color: #fff; }
+.rank-3 { background: #dd6b20; color: #fff; }
+
+.reset {
+  margin-top: 20px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.reset:hover { color: var(--ink); border-color: var(--muted); }
+
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stage { position: static; }
+  .shop { max-height: none; overflow: visible; }
+  .shop-tabs { position: static; grid-template-columns: repeat(4, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop { animation: fade .85s ease-out forwards; }
+  .track i { transition: none; }
+}
+@keyframes fade { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---- 大型やりこみコンテンツ ---- */
+.adventure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.adventure-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0;box-shadow:0 3px 12px rgba(20,43,39,.035)}
+.adventure-card.wide{grid-column:1/-1}
+.adventure-card h3{margin:0 0 7px;font-size:.9rem;font-weight:900;display:flex;align-items:center;gap:6px}
+.adventure-card p{margin:4px 0;color:var(--muted);font-size:.76rem;line-height:1.55}
+.adventure-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.adventure-stat{background:var(--card-poor);border-radius:9px;padding:7px;text-align:center;min-width:0}
+.adventure-stat b{display:block;font-size:.95rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.adventure-stat small{display:block;color:var(--muted);font-size:.66rem}
+.adventure-list{display:grid;gap:7px;margin-top:8px}
+.adventure-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.adventure-row .row-info{min-width:0;flex:1}
+.adventure-row b{font-size:.79rem;display:block}
+.adventure-row small{font-size:.68rem;color:var(--muted);display:block;line-height:1.4}
+.adventure-btn{border:0;border-radius:9px;background:var(--accent);color:#fff;padding:8px 10px;font:inherit;font-size:.73rem;font-weight:900;cursor:pointer;white-space:nowrap}
+.adventure-btn.secondary{background:var(--ink)}
+.adventure-btn.gold{background:#b7791f}
+.adventure-btn:disabled{opacity:.4;cursor:not-allowed}
+.planet-hero{border-radius:13px;padding:13px;color:#fff;background:linear-gradient(125deg,#173c65,#537ca5);margin:8px 0}
+.planet-hero b{font-size:1.05rem}.planet-hero small{display:block;opacity:.85}
+.pill-row{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.resource-pill{background:var(--card-poor);border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:.7rem;font-weight:800}
+.gear-rarity-common{border-left:4px solid #94a3b8}.gear-rarity-rare{border-left:4px solid #3b82f6}.gear-rarity-epic{border-left:4px solid #8b5cf6}.gear-rarity-legendary{border-left:4px solid #e59a12}.gear-rarity-mythic{border-left:4px solid #e11d48}
+.progress-line{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}.progress-line i{display:block;height:100%;background:linear-gradient(90deg,#16a36a,#4ade80);border-radius:99px}
+.adventure-note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:8px;font-size:.72rem;margin-top:8px}
+.adventure-card .muted{color:var(--muted)}
+@media(max-width:520px){.adventure-grid{grid-template-columns:1fr}.adventure-card.wide{grid-column:auto}.adventure-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.adventure-row{align-items:flex-start}.adventure-btn{padding:7px 8px}}
+
+</style>
+</head>
+<body>
+
+<main class="app">
+  <!-- 左ステージ -->
+  <section class="stage" aria-label="クリックエリア">
+    <div class="stage-top">
+      <div class="title-wrap">
+        <h1>
+          ふさふさクリッカー
+          <span class="rebirth-tag" id="rebirth-badge">転生 0回</span>
+          <span class="god-tag" id="god-badge">神 0体</span>
+        </h1>
+        <p class="lead">髪を伸ばし、惑星を開拓し、銀河の頂点へ！</p>
+      </div>
+      <div class="audio-controls">
+        <button class="audio-btn on" id="btn-se" type="button" aria-pressed="true">🔊 効果音</button>
+        <button class="audio-btn" id="btn-bgm" type="button" aria-pressed="false">🎵 音楽</button>
+      </div>
+    </div>
+
+    <div class="buff-bar" id="buff-bar">
+      <span class="buff-pill" id="buff-fever" hidden>🔥 黄金フィーバー 7倍（<span id="fever-sec">0</span>s）</span>
+      <span class="buff-pill cf" id="buff-cf" hidden>⚡ クリック狂乱 777倍（<span id="cf-sec">0</span>s）</span>
+    </div>
+
+    <div class="count"><span id="hair">0</span><span class="unit">本</span></div>
+    <div class="chips">
+      <div class="chip-pill">毎秒 <b id="ps">0</b>本</div>
+      <div class="chip-pill">1クリック <b id="pc">1</b>本</div>
+      <div class="chip-pill soul">✨ 毛根魂 <b id="souls">0</b></div>
+      <div class="chip-pill god">🪷 神 <b id="gods">0</b>体</div>
+    </div>
+
+    <div class="headwrap" id="hw">
+      <button class="head" id="head" type="button" aria-label="頭をクリックして髪を増やす"><canvas id="cv"></canvas></button>
+      <div id="pest-layer"></div>
+    </div>
+
+    <div class="stagebar">
+      <div class="stagename" id="stagename">つるつる</div>
+      <div class="track" id="prog-track"><i id="prog"></i></div>
+      <div class="next" id="next"></div>
+    </div>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <p class="foot" id="foot"></p>
+  </section>
+
+  <!-- 右パネル -->
+  <section class="shop" aria-label="メニュー">
+    <div class="shop-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="click" type="button">👆 強化<span class="tab-badge" id="badge-click"></span></button>
+      <button class="tab-btn" data-tab="fac" type="button">🏥 施設<span class="tab-badge" id="badge-fac"></span></button>
+      <button class="tab-btn" data-tab="res" type="button">🔬 研究<span class="tab-badge" id="badge-res"></span></button>
+      <button class="tab-btn god-tab" data-tab="god" type="button">🪷 神育成<span class="tab-badge" id="badge-god"></span></button>
+      <button class="tab-btn battle-tab" data-tab="battle" type="button">⚔️ 対戦</button>
+      <button class="tab-btn rebirth-tab" data-tab="rebirth" type="button">✨ 転生<span class="tab-badge" id="badge-rebirth"></span></button>
+      <button class="tab-btn" data-tab="rank" type="button">🏆 順位</button>
+      <button class="tab-btn" data-tab="adventure" type="button">🌌 冒険</button>
+    </div>
+
+    <!-- まとめ買いバー -->
+    <div class="bulk-bar" id="bulk-bar">
+      <span class="bulk-label">まとめ買い単位：</span>
+      <div class="bulk-btns">
+        <button class="bulk-btn active" data-bulk="1" type="button">1個</button>
+        <button class="bulk-btn" data-bulk="10" type="button">10個</button>
+        <button class="bulk-btn" data-bulk="100" type="button">100個</button>
+        <button class="bulk-btn" data-bulk="max" type="button">MAX</button>
+      </div>
+    </div>
+
+    <!-- 1. クリック強化 -->
+    <div class="shop-section" id="sec-click">
+      <div class="sec-head">
+        <h2 class="sec-title">👆 クリック強化（全16種）</h2>
+        <p class="sec-sub">Lv25ごとに生産2倍！</p>
+      </div>
+      <div class="item-list" id="lc"></div>
+    </div>
+
+    <!-- 2. 自動施設 -->
+    <div class="shop-section" id="sec-fac" hidden>
+      <div class="sec-head fac-head">
+        <h2 class="sec-title">🏥 自動発毛施設（全24種）</h2>
+        <p class="sec-sub">仏教の深淵まで毛根拡大</p>
+      </div>
+      <div class="item-list" id="lf"></div>
+    </div>
+
+    <!-- 3. 特殊研究 -->
+    <div class="shop-section" id="sec-res" hidden>
+      <div class="sec-head res-head">
+        <h2 class="sec-title">🔬 特殊研究（全28種）</h2>
+        <p class="sec-sub">永続倍率＆シナジー解禁</p>
+      </div>
+      <div class="item-list" id="lr"></div>
+    </div>
+
+    <!-- 4. 🪷 神育成・おみくじ・毛根ガチャ・実績 -->
+    <div class="shop-section" id="sec-god" hidden>
+      <div class="sec-head res-head">
+        <h2 class="sec-title">🪷 神育成・霊験・実績</h2>
+        <p class="sec-sub">神を増やしてゆっくり強大化</p>
+      </div>
+
+      <div class="god-card">
+        <div class="god-status-grid">
+          <div class="god-stat-box">
+            <div class="god-stat-val" id="god-count-txt">0体</div>
+            <div class="god-stat-lbl">奉斎している神</div>
+          </div>
+          <div class="god-stat-box">
+            <div class="god-stat-val" id="god-mult-txt">1.0倍</div>
+            <div class="god-stat-lbl">神威ブースト</div>
+          </div>
+          <div class="god-stat-box">
+            <div class="god-stat-val" id="ach-count-txt">0 / 16</div>
+            <div class="god-stat-lbl">実績（光輪+3%/個）</div>
+          </div>
+        </div>
+        <div class="gacha-row">
+          <button class="btn-gacha omikuji" id="btn-omikuji" type="button">🎋 毛根おみくじ（1時間に1回・無料）</button>
+          <button class="btn-gacha" id="btn-summon-god" type="button">🪷 神を1柱 招来する</button>
+        </div>
+      </div>
+
+      <div class="sec-head res-head">
+        <h2 class="sec-title">⛩️ 神格別・増やし方（1柱ずつゆっくり育成）</h2>
+        <p class="sec-sub">神が増えるほど全生産＆会心UP</p>
+      </div>
+      <div class="item-list" id="lg"></div>
+
+      <div class="sec-head rebirth-head" style="margin-top:14px;">
+        <h2 class="sec-title">🏅 実績トロフィー一覧</h2>
+        <p class="sec-sub">1個ごとに全生産 +3%</p>
+      </div>
+      <div class="ach-grid" id="ach-list"></div>
+    </div>
+
+    <!-- 5. ⚔️ 毛根バトル -->
+    <div class="shop-section" id="sec-battle" hidden>
+      <div class="sec-head battle-head">
+        <h2 class="sec-title">⚔️ 毛髪バトル・無限ウェーブ</h2>
+        <p class="sec-sub">総毛量と神威が戦闘力！</p>
+      </div>
+      <div class="battle-card">
+        <div class="battle-summary">
+          <div><span>WAVE</span><b id="wave-num">1</b></div>
+          <div><span>攻撃力</span><b id="my-atk">1</b></div>
+          <div><span>ダメージ軽減</span><b id="my-def">0%</b></div>
+        </div>
+        <div class="battle-arena">
+          <div class="fighter-box">
+            <div class="fighter-emoji" id="my-fighter">🦁</div>
+            <div class="fighter-name">あなたの毛髪軍</div>
+            <div class="hp-label"><span>HP</span><b id="my-hp-txt">100 / 100</b></div>
+            <div class="hp-bar"><i id="my-hp-bar" style="width:100%"></i></div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="fighter-box">
+            <div class="fighter-emoji" id="en-fighter">🌬️</div>
+            <div class="fighter-name" id="en-name">そよ風小僧</div>
+            <div class="hp-label"><span>ENEMY HP</span><b id="en-hp-txt">50 / 50</b></div>
+            <div class="hp-bar enemy"><i id="en-hp-bar" style="width:100%"></i></div>
+            <div class="fighter-stat">討伐報酬 +<b id="en-reward">50</b>本</div>
+          </div>
+        </div>
+        <div class="battle-log" id="battle-log">毛髪を束ねて敵をなぎ倒せ！「毛髪アタック」か「自動戦闘」で戦おう！</div>
+        <div class="battle-actions">
+          <button class="btn-battle" id="btn-attack" type="button">💥 毛髪アタック！</button>
+          <button class="btn-battle auto-btn" id="btn-auto-battle" type="button">🤖 自動戦闘: OFF</button>
+        </div>
+      </div>
+      <div class="battle-upgrade-wrap">
+        <div class="battle-upgrade-heading"><div><b>⚒️ 毛髪軍の育成・装備</b><small>戦闘報酬で強化。育成はセーブ後も引き継がれる！</small></div><span>RPG強化</span></div>
+        <div class="battle-upgrade-grid">
+          <button class="battle-upgrade" id="up-hp" type="button"><span>❤️</span><b>体力トレーニング</b><small id="up-hp-info">最大HPアップ</small><em id="up-hp-cost">費用 0本</em></button>
+          <button class="battle-upgrade" id="up-atk" type="button"><span>💪</span><b>毛根パワー鍛錬</b><small id="up-atk-info">攻撃力アップ</small><em id="up-atk-cost">費用 0本</em></button>
+          <button class="battle-upgrade" id="up-def" type="button"><span>🛡️</span><b>頭皮バリア</b><small id="up-def-info">被ダメージ軽減</small><em id="up-def-cost">費用 0本</em></button>
+          <button class="battle-upgrade" id="up-regen" type="button"><span>💚</span><b>毛根再生術</b><small id="up-regen-info">毎ターン回復</small><em id="up-regen-cost">費用 0本</em></button>
+          <button class="battle-upgrade" id="up-weapon" type="button"><span>⚔️</span><b>神話のヘアソード</b><small id="up-weapon-info">攻撃倍率アップ</small><em id="up-weapon-cost">費用 0本</em></button>
+          <button class="battle-upgrade" id="up-armor" type="button"><span>🪖</span><b>不滅の毛髪アーマー</b><small id="up-armor-info">HP＆防御アップ</small><em id="up-armor-cost">費用 0本</em></button>
+        </div>
+      </div>
+      <div class="sec-head battle-head">
+        <h2 class="sec-title">🛡️ 必殺ヘアスタイル技</h2>
+        <p class="sec-sub">バトル専用ブースト</p>
+      </div>
+      <div class="item-list" id="lb"></div>
+    </div>
+
+    <!-- 6. ✨ 転生（再生システム） -->
+    <div class="shop-section" id="sec-rebirth" hidden>
+      <div class="sec-head rebirth-head">
+        <h2 class="sec-title">✨ 毛根転生（プレステージ）</h2>
+        <p class="sec-sub">転生しても「神」と「魂」は消えない</p>
+      </div>
+      <div class="rebirth-card">
+        <div class="soul-hero">
+          <div>
+            <div style="font-size:.76rem;color:var(--muted);font-weight:700;">現在の毛根魂（魂倍率 <b id="soul-bonus">1.0倍</b>）</div>
+            <div class="soul-num">✨ <span id="soul-cur">0</span> 魂</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:.76rem;color:var(--muted);font-weight:700;">今転生すると獲得</div>
+            <div class="soul-num" style="color:var(--accent);">+<span id="soul-gain">0</span> 魂</div>
+          </div>
+        </div>
+        <p style="font-size:.79rem;color:var(--ink);margin:0 0 10px;">
+          今周回の発毛 <b>100万本</b> 以上で転生可能！<b>「神」と「魂スキル」</b>は転生してもそのまま残るので、神を育てながらゆっくり周回できます。
+        </p>
+        <button class="btn-rebirth" id="btn-do-rebirth" type="button" disabled>✨ 毛根転生を実行する（100万本必要）</button>
+      </div>
+      <div class="sec-head rebirth-head">
+        <h2 class="sec-title">🔮 魂スキルツリー（永続強化）</h2>
+        <p class="sec-sub">転生しても消えない神の力</p>
+      </div>
+      <div class="item-list" id="ls"></div>
+    </div>
+
+    <!-- 7. 🏆 友達対戦＆全国ランキング -->
+    <div class="shop-section" id="sec-rank" hidden>
+      <div class="sec-head">
+        <h2 class="sec-title">🏆 友達＆仏教界ランキング</h2>
+        <p class="sec-sub">コードを交換して友達と競おう！</p>
+      </div>
+
+      <div class="rank-card" id="online-card">
+        <div style="font-weight:900;font-size:1rem;margin-bottom:6px;">🌐 オンラインプレイ（拾い屋ブログ共通）</div>
+        <p class="sec-sub" style="margin:0 0 10px;">アカウントを作ると、別端末でもセーブを引き継げます。ランキングは全プレイヤー共通！</p>
+        <div class="name-row" style="margin-bottom:6px;">
+          <input class="input-box" id="online-email" type="email" autocomplete="email" placeholder="メールアドレス">
+          <input class="input-box" id="online-password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）">
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm" id="online-signup" type="button">新規登録</button>
+          <button class="btn-sm sec" id="online-login" type="button">ログイン</button>
+          <button class="btn-sm sec" id="online-logout" type="button">ログアウト</button>
+          <button class="btn-sm" id="online-sync" type="button">☁️ 今すぐ同期</button>
+        </div>
+        <p id="online-user" style="font-size:.78rem;color:var(--muted);margin:8px 0 0;">ログインしていません</p>
+        <p id="online-status" style="font-size:.78rem;color:var(--muted);margin:4px 0 0;">Supabaseに接続中…</p>
+        <p style="font-size:.7rem;color:var(--muted);margin:6px 0 0;">メール確認が有効な場合は、届いた確認メールのリンクを開いてからログインしてください。</p>
+      </div>
+      <div class="rank-card">
+        <div style="font-weight:900;font-size:1rem;margin-bottom:6px;">🏆 全プレイヤーオンラインランキング</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+          <button class="btn-sm sec" id="online-rank-refresh" type="button">🔄 ランキング更新</button>
+          <span id="online-rank-status" style="font-size:.75rem;color:var(--muted);">接続後に表示</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="rank-table"><thead><tr><th>順位</th><th>プレイヤー</th><th>転生 / ウェーブ</th><th style="text-align:right;">生涯毛量</th></tr></thead><tbody id="online-rank-body"><tr><td colspan="4">まだ読み込まれていません</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <div class="rank-card">
+        <div style="font-weight:900;font-size:.86rem;margin-bottom:6px;">👤 プレイヤー名＆戦績コード共有</div>
+        <div class="name-row">
+          <input class="input-box" id="player-name" type="text" maxlength="12" placeholder="あなたの名前（例：ふさお）">
+          <button class="btn-sm" id="btn-save-name" type="button">名前保存</button>
+        </div>
+        <div style="font-size:.76rem;color:var(--muted);margin-bottom:4px;">▼ 自分の戦績コードをコピーしてLINE等で友達に送ろう！</div>
+        <textarea class="code-box" id="my-code" readonly></textarea>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <button class="btn-sm" id="btn-copy-code" type="button">📋 自分のコードをコピー</button>
+        </div>
+
+        <div style="font-size:.76rem;color:var(--muted);margin-bottom:4px;">▼ 友達から届いたコードを貼り付けてライバル登録！</div>
+        <div class="name-row" style="margin-bottom:0;">
+          <input class="input-box" id="friend-code-in" type="text" placeholder="友達の戦績コードをここに貼付">
+          <button class="btn-sm sec" id="btn-add-friend" type="button">＋ 友達追加</button>
+        </div>
+      </div>
+
+      <div class="rank-card" style="padding:8px 10px;">
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>順位</th>
+              <th>プレイヤー</th>
+              <th>称号 / 転生</th>
+              <th style="text-align:right;">生涯毛量</th>
+            </tr>
+          </thead>
+          <tbody id="rank-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- 8. 🌌 長期やりこみ：惑星・採集・拠点・装備・研究・レイド・ギルド -->
+    <div class="shop-section" id="sec-adventure" hidden>
+      <div class="sec-head res-head"><h2 class="sec-title">🌌 銀河開拓本部</h2><p class="sec-sub">探索・採集・建築・研究・討伐</p></div>
+      <div class="adventure-stats">
+        <div class="adventure-stat"><b id="adv-rank">開拓 Lv.1</b><small>開拓ランク</small></div>
+        <div class="adventure-stat"><b id="adv-explore">0回</b><small>探索回数</small></div>
+        <div class="adventure-stat"><b id="adv-essence">0</b><small>星屑エッセンス</small></div>
+        <div class="adventure-stat"><b id="adv-hours">0時間</b><small>累計プレイ時間</small></div>
+      </div>
+      <div class="adventure-card wide">
+        <h3>🪐 惑星探索マップ</h3>
+        <div class="planet-hero"><b id="adv-planet-name">🌱 発毛草原</b><small id="adv-planet-desc">すべての冒険はここから始まる。</small></div>
+        <div class="pill-row" id="adv-planet-pills"></div>
+        <div class="adventure-list" id="adv-planets"></div>
+        <div class="adventure-note">惑星は生涯毛量と開拓実績で順番に解放。惑星ごとに採集素材と敵の危険度が変わる。</div>
+      </div>
+      <div class="adventure-grid">
+        <div class="adventure-card">
+          <h3>⛏️ 採集遠征</h3><p>選択中の惑星へ出発。素材・研究データ・星屑を獲得！</p>
+          <div class="adventure-stats"><div class="adventure-stat"><b id="adv-energy">5/5</b><small>遠征チケット</small></div><div class="adventure-stat"><b id="adv-mats">0</b><small>素材合計</small></div><div class="adventure-stat"><b id="adv-research">0</b><small>研究データ</small></div></div>
+          <button class="adventure-btn" id="adv-expedition">遠征に出発！</button>
+        </div>
+        <div class="adventure-card">
+          <h3>🏗️ 毛髪帝国の拠点</h3><p>施設を建てて、発毛・戦闘・探索を恒久強化。</p>
+          <div class="adventure-list" id="adv-buildings"></div>
+        </div>
+        <div class="adventure-card">
+          <h3>⚒️ 鍛冶屋・装備工房</h3><p>素材を消費して装備を作成。ランダム性能とレアリティあり。</p>
+          <div class="pill-row" id="adv-materials"></div>
+          <button class="adventure-btn gold" id="adv-craft">ランダム装備を鍛造</button>
+          <div class="adventure-list" id="adv-gear"></div>
+        </div>
+        <div class="adventure-card">
+          <h3>🧬 技術研究所</h3><p>研究データで恒久パッシブを解放。</p>
+          <div class="adventure-list" id="adv-tech"></div>
+        </div>
+        <div class="adventure-card">
+          <h3>📜 デイリー＆長期ミッション</h3><p>達成した目標を受け取って報酬を獲得。</p>
+          <button class="adventure-btn gold" id="adv-login-claim">🌅 ログイン報酬を受け取る</button>
+          <p id="adv-login-info">連続ログインで報酬アップ！</p>
+          <div class="adventure-list" id="adv-missions"></div>
+          <div class="adventure-list" id="adv-playtime"></div>
+        </div>
+        <div class="adventure-card">
+          <h3>🎲 突発イベント</h3><p id="adv-event-text">宇宙からの知らせを待とう。探索中に発生することも！</p>
+          <button class="adventure-btn gold" id="adv-event-claim" disabled>イベント報酬を受け取る</button>
+        </div>
+        <div class="adventure-card wide">
+          <h3>🐲 星界レイドボス</h3><p>巨大ボスに挑戦。攻撃するたびに素材を獲得し、討伐で星屑エッセンスと希少装備を狙える。</p>
+          <div class="adventure-row"><div class="row-info"><b id="adv-raid-name">星喰い竜</b><small id="adv-raid-hp">HP 0 / 0</small><div class="progress-line"><i id="adv-raid-bar" style="width:100%"></i></div></div><button class="adventure-btn" id="adv-raid-hit">レイド攻撃！</button></div>
+        </div>
+        <div class="adventure-card">
+          <h3>🏰 ギルド・開拓団</h3><p>自分の開拓団を育ててギルド研究を進めよう。</p>
+          <div class="adventure-stats"><div class="adventure-stat"><b id="adv-guild-lv">Lv.1</b><small>ギルドLv</small></div><div class="adventure-stat"><b id="adv-guild-points">0</b><small>貢献度</small></div><div class="adventure-stat"><b id="adv-guild-bonus">0%</b><small>生産ボーナス</small></div></div>
+          <button class="adventure-btn secondary" id="adv-guild-contribute">素材を寄付して貢献</button>
+          <div class="adventure-note">現在は個人開拓団として育成可能。オンラインギルド共有・協力レイドは次段階で実装予定。</div>
+        </div>
+        <div class="adventure-card">
+          <h3>🔱 神格進化</h3><p>転生とレイドで得た星屑を捧げ、神格段階を上げる。</p>
+          <div class="adventure-row"><div class="row-info"><b id="adv-divine-name">毛根の神</b><small id="adv-divine-next">次の段階まで：星屑 10</small></div><button class="adventure-btn gold" id="adv-divine-up">神格進化</button></div>
+        </div>
+        <div class="adventure-card wide">
+          <h3>🏅 開拓図鑑・実績</h3><p>発見した惑星、作成した装備、討伐したレイド、拠点の成長を記録。</p>
+          <div class="adventure-list" id="adv-achievements"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="reset" id="reset" type="button">セーブデータを完全初期化</button>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'fusafusa-clicker-buddha-god-v1';
+  var W = 360, H = 380, CX = 180, CY = 205, RX = 105, RY = 125, MAX = 700;
+
+  /* =========================================================
+     Web Audio API サウンドエンジン
+     ========================================================= */
+  var Sound = (function () {
+    var ctx = null;
+    var seOn = true;
+    var bgmOn = false;
+    var bgmTimer = null;
+    var bgmStep = 0;
+    var combo = 0;
+    var lastClickTime = 0;
+
+    function init() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    }
+
+    function tone(freq, type, startTime, duration, peakGain, slideTo) {
+      if (!ctx) return;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, startTime + duration);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function playClick() {
+      if (!seOn) return;
+      init();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      if (now - lastClickTime < 0.45) combo = Math.min(combo + 1, 14);
+      else combo = 0;
+      lastClickTime = now;
+
+      var scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
+      var baseFreq = scale[combo % scale.length];
+      tone(baseFreq * 0.65, 'sine', now, 0.07, 0.13, baseFreq * 1.15);
+      tone(baseFreq * 2, 'triangle', now + 0.015, 0.11, 0.05);
+    }
+
+    function playCrit() {
+      if (!seOn) return;
+      init();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      var notes = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51, 1567.98];
+      notes.forEach(function (f, i) {
+        var t = now + i * 0.032;
+        tone(f, 'sine', t, 0.35, 0.13);
+        tone(f * 2, 'triangle', t + 0.01, 0.25, 0.05);
+      });
+    }
+
+    function playBuy(kind) {
+      if (!seOn) return;
+      init();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      if (kind === 'res' || kind === 'soul' || kind === 'god') {
+        var chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        chord.forEach(function (f, i) {
+          tone(f, 'sine', now + i * 0.05, 0.5, 0.13);
+          tone(f * 1.5, 'triangle', now + i * 0.05, 0.4, 0.05);
+        });
+      } else {
+        tone(987.77, 'sine', now, 0.11, 0.13);
+        tone(1318.51, 'sine', now + 0.06, 0.28, 0.15);
+        tone(1975.53, 'triangle', now + 0.065, 0.24, 0.05);
+      }
+    }
+
+    function playHit(isKill) {
+      if (!seOn) return;
+      init();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      if (isKill) {
+        [587.33, 783.99, 987.77, 1174.66].forEach(function (f, i) {
+          tone(f, 'triangle', now + i * 0.04, 0.28, 0.12);
+        });
+      } else {
+        tone(240, 'triangle', now, 0.09, 0.16, 75);
+        tone(620, 'sine', now, 0.05, 0.08, 300);
+      }
+    }
+
+    function playStageUp() {
+      if (!seOn) return;
+      init();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      var fanfare = [
+        { f: 523.25, t: 0.00, d: 0.18 },
+        { f: 659.25, t: 0.10, d: 0.18 },
+        { f: 783.99, t: 0.20, d: 0.18 },
+        { f: 1046.50, t: 0.32, d: 0.65 },
+        { f: 1318.51, t: 0.32, d: 0.65 },
+        { f: 1567.98, t: 0.32, d: 0.65 }
+      ];
+      fanfare.forEach(function (n) {
+        tone(n.f, 'sine', now + n.t, n.d, 0.12);
+        tone(n.f * 0.5, 'triangle', now + n.t, n.d, 0.07);
+      });
+    }
+
+    var BGM_CHORDS = [
+      { bass: 174.61, notes: [349.23, 440.00, 523.25, 659.25] },
+      { bass: 164.81, notes: [329.63, 392.00, 493.88, 587.33] },
+      { bass: 146.83, notes: [293.66, 349.23, 440.00, 523.25] },
+      { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88] }
+    ];
+
+    function playBgmNote() {
+      if (!bgmOn || !ctx || ctx.state !== 'running') return;
+      var now = ctx.currentTime;
+      var bar = Math.floor(bgmStep / 4) % BGM_CHORDS.length;
+      var beat = bgmStep % 4;
+      var chord = BGM_CHORDS[bar];
+      if (beat === 0) tone(chord.bass, 'sine', now, 1.8, 0.045);
+      var noteFreq = chord.notes[beat];
+      tone(noteFreq, 'sine', now, 0.95, 0.036);
+      tone(noteFreq * 2, 'sine', now + 0.02, 0.45, 0.008);
+      bgmStep++;
+    }
+
+    function startBgm() {
+      init();
+      bgmOn = true;
+      if (bgmTimer) clearInterval(bgmTimer);
+      playBgmNote();
+      bgmTimer = setInterval(playBgmNote, 520);
+    }
+
+    function stopBgm() {
+      bgmOn = false;
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    }
+
+    return {
+      playClick: playClick,
+      playCrit: playCrit,
+      playBuy: playBuy,
+      playHit: playHit,
+      playStageUp: playStageUp,
+      toggleSe: function () { init(); seOn = !seOn; if (seOn) playClick(); return seOn; },
+      toggleBgm: function () { if (bgmOn) stopBgm(); else startBgm(); return bgmOn; }
+    };
+  })();
+
+  /* =========================================================
+     仏教の巨大数単位（倶胝・阿庾多・那由他・阿僧祇・無量大数…）
+     ========================================================= */
+  var STAGES = [
+    { min: 0, name: 'つるつる' },
+    { min: 10, name: 'うぶ毛' },
+    { min: 100, name: 'まばら' },
+    { min: 1000, name: 'さみしめ' },
+    { min: 1e4, name: 'ふつう' },
+    { min: 1e5, name: 'ふさふさ' },
+    { min: 1e6, name: 'もじゃもじゃ' },
+    { min: 1e8, name: 'ライオン' },
+    { min: 1e10, name: '伝説の大毛量' },
+    { min: 1e13, name: '毛髪銀河' },
+    { min: 1e16, name: '毛根神' },
+    { min: 1e20, name: '倶胝の毛根僧' },
+    { min: 1e28, name: '阿庾多の霊毛' },
+    { min: 1e36, name: '頻波羅の法毛' },
+    { min: 1e44, name: '矜羯羅の螺髪仙' },
+    { min: 1e52, name: '阿僧祇の妙毛仏' },
+    { min: 1e60, name: '👑 那由他・毛根絶対神' },
+    { min: 1e68, name: '♾️ 無量大数・永遠の毛根' },
+    { min: 1e72, name: '🌕 月面到達・月を覆う毛髪' },
+    { min: 1e76, name: '🚀 火星軌道・赤い惑星の毛根' },
+    { min: 1e80, name: '🪐 木星圏・巨大毛髪嵐' },
+    { min: 1e84, name: '☀️ 太陽圏・恒星を包む髪' },
+    { min: 1e88, name: '🌌 銀河横断・星雲ヘア' },
+    { min: 1e92, name: '🌀 銀河団・超銀河毛根' },
+    { min: 1e96, name: '✨ 宇宙の果て・創世の毛髪' }
+  ];
+
+  // クリック強化（全16種）
+  var CLICKS = [
+    { id: 'tonic', icon: '🧴', name: '育毛トニック', base: 15, grow: 1.32, add: 1 },
+    { id: 'massage', icon: '💆', name: '頭皮マッサージ', base: 150, grow: 1.32, add: 8 },
+    { id: 'brush', icon: '🪮', name: 'ブラッシング習慣', base: 1800, grow: 1.32, add: 65 },
+    { id: 'laser', icon: '🔦', name: '低出力レーザー', base: 25000, grow: 1.32, add: 550 },
+    { id: 'gene', icon: '🧬', name: '毛根の遺伝子編集', base: 400000, grow: 1.32, add: 5000 },
+    { id: 'nano', icon: '🤖', name: 'ナノ毛根マシン', base: 8000000, grow: 1.32, add: 55000 },
+    { id: 'plasma', icon: '⚡', name: 'プラズマ発毛照射', base: 2e8, grow: 1.32, add: 750000 },
+    { id: 'bigbang', icon: '💥', name: '毛根ビッグバン', base: 6e9, grow: 1.32, add: 1.2e7 },
+    { id: 'kutai', icon: '🪷', name: '倶胝の指先印', base: 3e13, grow: 1.32, add: 3e10 },
+    { id: 'ayuta', icon: '📿', name: '阿庾多の数珠弾き', base: 2e18, grow: 1.32, add: 1.5e15 },
+    { id: 'binbara', icon: '🕯️', name: '頻波羅の灯明撫で', base: 5e24, grow: 1.32, add: 2e21 },
+    { id: 'kinkara', icon: '🔔', name: '矜羯羅の梵鐘タッチ', base: 1e32, grow: 1.32, add: 3e28 },
+    { id: 'asogi_tap', icon: '☸️', name: '阿僧祇・輪廻の掌', base: 5e40, grow: 1.32, add: 1e37 },
+    { id: 'nayuta_tap', icon: '👑', name: '那由他ゴッドフィンガー', base: 1e50, grow: 1.32, add: 2e46 },
+    { id: 'muryo_tap', icon: '♾️', name: '無量大数・仏の螺髪手', base: 1e57, grow: 1.32, add: 5e53 },
+    { id: 'fukasetsu_tap', icon: '✨', name: '不可説転・一念発毛', base: 1e64, grow: 1.32, add: 1e60 }
+  ];
+
+  // 自動施設（全24種：仏教単位まで拡張）
+  var FACS = [
+    { id: 'salon', icon: '💇', name: '育毛サロン', base: 60, grow: 1.14, rate: 1 },
+    { id: 'clinic', icon: '🏥', name: '発毛クリニック', base: 700, grow: 1.14, rate: 9 },
+    { id: 'farm', icon: '🌱', name: '毛根農場', base: 7500, grow: 1.14, rate: 65 },
+    { id: 'lab', icon: '🧪', name: 'ヘアラボ', base: 80000, grow: 1.14, rate: 480 },
+    { id: 'plant', icon: '🏭', name: '植毛工場', base: 900000, grow: 1.14, rate: 3600 },
+    { id: 'bio', icon: '🛸', name: '毛髪バイオ工場', base: 1.2e7, grow: 1.14, rate: 28000 },
+    { id: 'dam', icon: '🌊', name: 'トニック水力発電所', base: 1.6e8, grow: 1.14, rate: 220000 },
+    { id: 'satellite', icon: '🛰️', name: '軌道発毛衛星', base: 2.5e9, grow: 1.14, rate: 1.8e6 },
+    { id: 'planet', icon: '🪐', name: 'ふさふさ惑星', base: 4e10, grow: 1.14, rate: 1.6e7 },
+    { id: 'dyson', icon: '☀️', name: '毛根ダイソン球', base: 7e11, grow: 1.14, rate: 1.5e8 },
+    { id: 'wormhole', icon: '🌀', name: '異次元毛髪ワームホール', base: 1.5e13, grow: 1.14, rate: 1.6e9 },
+    { id: 'universe', icon: '🌌', name: '大毛量マルチバース', base: 4e15, grow: 1.14, rate: 2.5e11 },
+    { id: 'rakusha', icon: '🏮', name: '洛叉の精舎サロン', base: 1e18, grow: 1.14, rate: 4e13 },
+    { id: 'kutai_temple', icon: '⛩️', name: '倶胝の毛根大伽藍', base: 5e21, grow: 1.14, rate: 2e17 },
+    { id: 'ayuta_garden', icon: '🌸', name: '阿庾多の蓮華毛園', base: 2e26, grow: 1.14, rate: 8e21 },
+    { id: 'binbara_tower', icon: '🗼', name: '頻波羅の法輪毛塔', base: 1e31, grow: 1.14, rate: 5e26 },
+    { id: 'kinkara_realm', icon: '🔔', name: '矜羯羅の浄土毛界', base: 5e35, grow: 1.14, rate: 3e31 },
+    { id: 'agara_sanctuary', icon: '🏔️', name: '阿伽羅の聖山毛根殿', base: 2e40, grow: 1.14, rate: 1.5e36 },
+    { id: 'saisho_palace', icon: '👑', name: '最勝の天界螺髪宮', base: 1e45, grow: 1.14, rate: 8e40 },
+    { id: 'mabara_cosmos', icon: '🌠', name: '摩婆羅の曼荼羅毛宙', base: 5e49, grow: 1.14, rate: 4e45 },
+    { id: 'asogi_wheel', icon: '☸️', name: '阿僧祇・無限輪廻サロン', base: 1e54, grow: 1.14, rate: 1e50 },
+    { id: 'nayuta_core', icon: '🪷', name: '那由他・絶対発毛炉心', base: 1e58, grow: 1.14, rate: 1e54 },
+    { id: 'muryo_throne', icon: '♾️', name: '無量大数・大日毛根座', base: 1e62, grow: 1.14, rate: 1e58 },
+    { id: 'fukasetsu_void', icon: '✨', name: '不可説不可説転・真空毛根', base: 1e66, grow: 1.14, rate: 1e62 }
+  ];
+
+  // 特殊研究（全28種：シナジー＆倍率ブースト）
+  var RES = [
+    { id: 'r1', icon: '⚡', name: '毛母細胞の目覚め', desc: 'クリックの発毛量が 2倍', cost: 800, click: 2, fac: 1 },
+    { id: 'r2', icon: '🧢', name: '地肌を温めるキャップ', desc: '全施設の発毛量が 2倍', cost: 5000, click: 1, fac: 2 },
+    { id: 'r3', icon: '💤', name: '睡眠改善プログラム', desc: 'クリックの発毛量が 2倍', cost: 60000, click: 2, fac: 1 },
+    { id: 'r4', icon: '👑', name: '毛根のブランド化', desc: '全施設の発毛量が 2倍', cost: 600000, click: 1, fac: 2 },
+    { id: 'r5', icon: '📜', name: '遺伝子レシピの公開', desc: 'クリックも施設も 2.5倍', cost: 1e7, click: 2.5, fac: 2.5 },
+    { id: 'r6', icon: '✨', name: '神の育毛剤', desc: 'クリックも施設も 3倍', cost: 4e8, click: 3, fac: 3 },
+    { id: 'r7', icon: '🔥', name: '超新星スカルプケア', desc: 'クリックの発毛量が 4倍', cost: 1e10, click: 4, fac: 1 },
+    { id: 'r8', icon: '💎', name: 'ダイヤモンドキューティクル', desc: '全施設の発毛量が 3.5倍', cost: 3e11, click: 1, fac: 3.5 },
+    { id: 'r9', icon: '🐉', name: '龍脈ヘアトニック', desc: 'クリックも施設も 4倍', cost: 1e13, click: 4, fac: 4 },
+    { id: 'r10', icon: '🌈', name: '七色の毛根共鳴', desc: '全施設の発毛量が 5倍', cost: 5e15, click: 1, fac: 5 },
+    { id: 'r11', icon: '🌌', name: '全宇宙毛髪統一法', desc: 'クリックも施設も 5倍', cost: 2e18, click: 5, fac: 5 },
+    { id: 'r12', icon: '♾️', name: '無限発毛の真理', desc: 'クリックも施設も 6倍', cost: 1e21, click: 6, fac: 6 },
+    { id: 'r13', icon: '🪲', name: '抜け毛使徒の調伏', desc: '抜け毛の使徒（虫）が出現！退治で大量発毛', cost: 2e12, click: 1.5, fac: 1.5 },
+    { id: 'r14', icon: '⚛️', name: '量子ゆらぎ増毛術', desc: '全施設の発毛量が 8倍', cost: 5e24, click: 1, fac: 8 },
+    { id: 'r15', icon: '🪷', name: '倶胝の慈悲オイル', desc: 'クリックも施設も 10倍', cost: 1e28, click: 10, fac: 10 },
+    { id: 'r16', icon: '📿', name: '阿庾多の功徳エッセンス', desc: '全施設の発毛量が 12倍', cost: 5e32, click: 1, fac: 12 },
+    { id: 'r17', icon: '🕯️', name: '頻波羅の法灯ブースト', desc: 'クリックも施設も 15倍', cost: 2e36, click: 15, fac: 15 },
+    { id: 'r18', icon: '🔔', name: '矜羯羅の悟りシャンプー', desc: 'クリックも施設も 20倍', cost: 1e40, click: 20, fac: 20 },
+    { id: 'r19', icon: '🏔️', name: '阿伽羅の聖域共鳴', desc: '全施設の発毛量が 25倍', cost: 5e44, click: 1, fac: 25 },
+    { id: 'r20', icon: '☸️', name: '阿僧祇・輪廻解脱の秘伝', desc: 'クリックも施設も 30倍', cost: 2e49, click: 30, fac: 30 },
+    { id: 'r21', icon: '👑', name: '那由他への最終聖典', desc: 'クリックも施設も 50倍', cost: 1e54, click: 50, fac: 50 },
+    { id: 'r22', icon: '🌟', name: '無量大数・超越者の冠', desc: 'クリックも施設も 80倍', cost: 5e58, click: 80, fac: 80 },
+    { id: 'r23', icon: '✨', name: '不可説・華厳の毛根曼荼羅', desc: 'クリックも施設も 120倍', cost: 1e62, click: 120, fac: 120 },
+    { id: 'r24', icon: '🌌', name: '不可説不可説転・全法界発毛', desc: 'クリックも施設も 250倍', cost: 1e65, click: 250, fac: 250 }
+  ];
+
+  // 🪷 奉斎できる神様リスト（ちびちび1柱ずつ増やせる！）
+  var GOD_LIST = [
+    { id: 'g_fudo', icon: '🔥', name: '不動毛根明王', baseCost: 1e7, grow: 2.2, mult: 1.5, desc: '煩悩の抜け毛を焼き払う（全生産 1.5倍/柱）' },
+    { id: 'g_benzai', icon: '🎶', name: '美髪弁財天', baseCost: 5e10, grow: 2.3, mult: 1.8, desc: 'ツヤと潤いの神（全生産 1.8倍/柱）' },
+    { id: 'g_ebisu', icon: '🎣', name: '福毛えびす神', baseCost: 1e15, grow: 2.4, mult: 2.2, desc: '黄金の毛根を引き寄せる（全生産 2.2倍/柱）' },
+    { id: 'g_bisha', icon: '⚔️', name: '剛毛毘沙門天', baseCost: 1e22, grow: 2.5, mult: 2.8, desc: '鉄壁の毛根守護神（全生産 2.8倍/柱）' },
+    { id: 'g_kannon', icon: '🪷', name: '千手観音ヘア菩薩', baseCost: 1e32, grow: 2.6, mult: 3.5, desc: '千の手で一斉に育毛（全生産 3.5倍/柱）' },
+    { id: 'g_amida', icon: '🌅', name: '極楽浄土・阿弥陀毛仏', baseCost: 1e45, grow: 2.8, mult: 5.0, desc: '無量の光で毛根を救済（全生産 5.0倍/柱）' },
+    { id: 'g_dainichi', icon: '☀️', name: '大日如来・宇宙螺髪神', baseCost: 1e58, grow: 3.0, mult: 8.0, desc: '仏教の極致・全宇宙の毛根神（全生産 8.0倍/柱）' }
+  ];
+
+  // 🏅 実績リスト（16種）
+  var ACHIEVEMENTS = [
+    { id: 'a1', title: 'はじめの一毛', desc: '累計100本発毛', check: function () { return S.lifetimeTotal >= 100; } },
+    { id: 'a2', title: '指先職人', desc: 'クリック100回達成', check: function () { return S.clicks >= 100; } },
+    { id: 'a3', title: 'ふさふさの兆し', desc: '累計10万本発毛', check: function () { return S.lifetimeTotal >= 1e5; } },
+    { id: 'a4', title: 'もじゃもじゃマスター', desc: '累計100万本発毛', check: function () { return S.lifetimeTotal >= 1e6; } },
+    { id: 'a5', title: '転生の扉', desc: '毛根転生を1回実行', check: function () { return S.rebirths >= 1; } },
+    { id: 'a6', title: '黄金ハンター', desc: '黄金の毛根を3回キャッチ', check: function () { return S.goldenCount >= 3; } },
+    { id: 'a7', title: '使徒バスター', desc: '抜け毛の使徒を5体退治', check: function () { return S.pestKills >= 5; } },
+    { id: 'a8', title: '神の依代', desc: '神を1柱以上お迎え', check: function () { return totalGods() >= 1; } },
+    { id: 'a9', title: '八百万の兆し', desc: '神を5柱以上お迎え', check: function () { return totalGods() >= 5; } },
+    { id: 'a10', title: '京の領域', desc: '累計1京本発毛', check: function () { return S.lifetimeTotal >= 1e16; } },
+    { id: 'a11', title: '倶胝の僧侶', desc: '累計1e20本発毛', check: function () { return S.lifetimeTotal >= 1e20; } },
+    { id: 'a12', title: '阿庾多の行者', desc: '累計1e28本発毛', check: function () { return S.lifetimeTotal >= 1e28; } },
+    { id: 'a13', title: '阿僧祇の境地', desc: '累計1e52本発毛', check: function () { return S.lifetimeTotal >= 1e52; } },
+    { id: 'a14', title: '👑 那由他到達', desc: '累計1那由他（1e60）本発毛', check: function () { return S.lifetimeTotal >= 1e60; } },
+    { id: 'a15', title: '♾️ 無量大数到達', desc: '累計1無量大数（1e68）本発毛', check: function () { return S.lifetimeTotal >= 1e68; } },
+    { id: 'a16', title: '神軍団の主', desc: '神を15柱以上お迎え', check: function () { return totalGods() >= 15; } }
+  ];
+
+  // ⚔️ バトル専用技
+  var BATTLE_SKILLS = [
+    { id: 'b1', icon: '🌪️', name: '剛毛トルネード', base: 500, grow: 1.55, mult: 1.8, desc: 'バトル攻撃力 1.8倍' },
+    { id: 'b2', icon: '🛡️', name: 'キューティクル装甲', base: 5000, grow: 1.55, mult: 2.2, desc: 'バトル攻撃力 2.2倍' },
+    { id: 'b3', icon: '⚡', name: '静電気サンダーヘア', base: 60000, grow: 1.55, mult: 2.8, desc: 'バトル攻撃力 2.8倍' },
+    { id: 'b4', icon: '☄️', name: '流星アフロインパクト', base: 1e6, grow: 1.55, mult: 3.5, desc: 'バトル攻撃力 3.5倍' },
+    { id: 'b5', icon: '🪷', name: '仏罰・剛毛金剛杵', base: 1e18, grow: 1.6, mult: 8.0, desc: 'バトル攻撃力 8.0倍' },
+    { id: 'b6', icon: '👑', name: '那由他・絶対神剛毛剣', base: 1e40, grow: 1.65, mult: 20.0, desc: 'バトル攻撃力 20.0倍' }
+  ];
+
+  // ✨ 転生（魂スキルツリー）
+  var SOUL_SKILLS = [
+    { id: 's1', icon: '🔥', name: '魂の毛根覚醒', base: 1, grow: 1.8, desc: '基本生産力さらに 2倍/Lv（複利）' },
+    { id: 's2', icon: '🍀', name: '会心率＆倍率の加護', base: 2, grow: 2.2, desc: '会心率 +3%/Lv ＆ 会心倍率UP' },
+    { id: 's3', icon: '⚔️', name: '戦神のヘアスタイル', base: 2, grow: 2.0, desc: 'バトル攻撃力＆報酬 3倍/Lv' },
+    { id: 's4', icon: '🚀', name: '転生スタートダッシュ', base: 3, grow: 2.5, desc: '転生直後の初期毛量 100倍/Lv' },
+    { id: 's5', icon: '🤖', name: '自動ゴッドハンド', base: 5, grow: 3.0, desc: '毎秒 自動クリック +2回/Lv（最大20回/秒）' },
+    { id: 's6', icon: '🌟', name: '黄金の毛根召喚術', base: 4, grow: 2.6, desc: '黄金フィーバー強化＆出現率UP' }
+  ];
+
+  var ENEMIES = [
+    { name: 'そよ風小僧', emoji: '🌬️' },
+    { name: '乾燥注意報スライム', emoji: '🏜️' },
+    { name: '暴走ドライヤー', emoji: '💨' },
+    { name: '夜ふかし魔人', emoji: '🦉' },
+    { name: 'ストレス大魔王', emoji: '💢' },
+    { name: '紫外線ドラゴン', emoji: '☀️' },
+    { name: '重力ブラックホール', emoji: '🕳️' },
+    { name: '虚無のバリカン神', emoji: '✂️' },
+    { name: '煩悩の剃刀魔神', emoji: '⚔️' },
+    { name: '無毛の深淵王', emoji: '💀' }
+  ];
+
+  var CPU_RIVALS = [
+    { name: '近所のタカシ', total: 1200, stage: 'さみしめ', rebirth: 0 },
+    { name: 'サロン店長ミキ', total: 45000, stage: 'ふつう', rebirth: 0 },
+    { name: '毛根研究者ケンジ', total: 2500000, stage: 'もじゃもじゃ', rebirth: 1 },
+    { name: '銀河の毛髪王', total: 5e13, stage: '毛髪銀河', rebirth: 4 },
+    { name: '倶胝の毛根僧', total: 1e22, stage: '倶胝の毛根僧', rebirth: 10 },
+    { id: 'ar', name: '阿僧祇の妙毛仏', total: 1e52, stage: '阿僧祇の妙毛仏', rebirth: 25 },
+    { name: '深淵の毛根神', total: 1e60, stage: '👑 那由他・毛根絶対神', rebirth: 45 }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function fresh() {
+    return {
+      hair: 0, total: 0, lifetimeTotal: 0, clicks: 0,
+      goldenCount: 0, pestKills: 0, lastOmikuji: 0,
+      click: {}, fac: {}, res: {}, god: {}, bskill: {},
+      rebirths: 0, souls: 0, sskill: {},
+      wave: 1, enemyHp: 50, enemyMaxHp: 50, myHp: 100, myMaxHp: 100,
+      battleUp: { hp: 0, atk: 0, def: 0, regen: 0, weapon: 0, armor: 0 },
+      name: 'あなた', friends: [],
+      adventure: null,
+      t: Date.now()
+    };
+  }
+  var S = fresh();
+  var PC = 1, PS = 0, CM = 1, FM = 1, SOUL_MULT = 1, GOD_MULT = 1, ACH_MULT = 1;
+  var CRIT_RATE = 0.05, CRIT_MULT = 7, BATTLE_ATK = 1, BATTLE_MULT = 1, BATTLE_DEF = 0, BATTLE_REGEN = 0;
+  var bulkMode = '1';
+  var autoBattle = false;
+  var feverTimer = 0;
+  var clickFrenzyTimer = 0;
+
+  function totalGods() {
+    var sum = 0;
+    GOD_LIST.forEach(function (g) { sum += (S.god[g.id] || 0); });
+    return sum;
+  }
+
+  function unlockedAchCount() {
+    var cnt = 0;
+    ACHIEVEMENTS.forEach(function (a) { if (a.check()) cnt++; });
+    return cnt;
+  }
+
+  // 仏教巨大数対応フォーマッタ
+  function fmt(n) {
+    if (!isFinite(n)) return '∞';
+    if (n < 0) return '0';
+    if (n < 10000) return Math.floor(n).toLocaleString('ja-JP');
+    var units = [
+      '', '万', '億', '兆', '京', '垓', '𥝱', '穣', '溝', '澗',
+      '正', '載', '極', '恒河沙', '阿僧祇', '那由他', '不可思議', '無量大数'
+    ];
+    var u = 0, v = n;
+    while (v >= 10000 && u < units.length - 1) {
+      v /= 10000;
+      u++;
+    }
+    if (v >= 10000) {
+      var exp = Math.floor(Math.log10(n));
+      var mant = (n / Math.pow(10, exp)).toFixed(2);
+      if (exp >= 72) return mant + '×10^' + exp + '（不可説転領域）';
+      return mant + '×10^' + exp;
+    }
+    return (v >= 1000 ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2)) + units[u];
+  }
+  function fmtRate(n) { return n < 10 ? (Math.round(n * 10) / 10).toString() : fmt(n); }
+
+  function milestoneMult(lvl) {
+    if (lvl < 25) return 1;
+    var steps = Math.floor(lvl / 25);
+    return Math.pow(2, steps);
+  }
+  function nextMilestone(lvl) {
+    return (Math.floor(lvl / 25) + 1) * 25;
+  }
+
+  function bulkCost(base, grow, lvl, count) {
+    if (count <= 1) return Math.ceil(base * Math.pow(grow, lvl));
+    var first = base * Math.pow(grow, lvl);
+    var sum = first * (Math.pow(grow, count) - 1) / (grow - 1);
+    return isFinite(sum) ? Math.ceil(sum) : Infinity;
+  }
+
+  function maxAffordable(base, grow, lvl, budget) {
+    var first = base * Math.pow(grow, lvl);
+    if (budget < first || !isFinite(first)) return 0;
+    var val = 1 + (budget * (grow - 1)) / first;
+    var n = Math.floor(Math.log(val) / Math.log(grow));
+    if (!isFinite(n) || n < 1) n = 1;
+    while (bulkCost(base, grow, lvl, n + 1) <= budget && n < 100000) n++;
+    while (n > 0 && bulkCost(base, grow, lvl, n) > budget) n--;
+    return Math.max(0, n);
+  }
+
+  function getBuyCount(base, grow, lvl) {
+    if (bulkMode === 'max') {
+      var m = maxAffordable(base, grow, lvl, S.hair);
+      return m > 0 ? m : 1;
+    }
+    return parseInt(bulkMode, 10) || 1;
+  }
+
+
+  /* =========================================================
+     🌌 銀河開拓：惑星探索・採集・拠点・装備・研究・レイド
+     ローカルセーブ対応。オンライン同期は別途サーバーが必要。
+     ========================================================= */
+  var PLANETS = [
+    {id:'earth',name:'発毛草原',emoji:'🌱',need:0,desc:'安全な草原。木材と鉱石が豊富。',mats:['wood','ore']},
+    {id:'cloud',name:'天空神殿',emoji:'☁️',need:1e4,desc:'雷雲に浮かぶ神殿。結晶が採れる。',mats:['crystal','wood']},
+    {id:'moon',name:'月面基地',emoji:'🌕',need:1e6,desc:'月の地下洞窟に古代鉱石が眠る。',mats:['ore','crystal']},
+    {id:'mars',name:'火星古代遺跡',emoji:'🔴',need:1e9,desc:'赤い砂漠の遺跡。星屑の反応がある。',mats:['ore','stardust']},
+    {id:'jupiter',name:'木星・嵐の王国',emoji:'🪐',need:1e13,desc:'巨大嵐の中に浮遊都市がある。',mats:['crystal','stardust']},
+    {id:'sun',name:'太陽神殿',emoji:'☀️',need:1e18,desc:'灼熱の神殿。希少な星核を採掘。',mats:['stardust','core']},
+    {id:'galaxy',name:'銀河の墓場',emoji:'🌌',need:1e25,desc:'失われた文明の装備が眠る。',mats:['stardust','core']},
+    {id:'dimension',name:'異次元・毛髪の始原',emoji:'🌀',need:1e35,desc:'世界の法則そのものが揺らぐ最終領域。',mats:['core','stardust']}
+  ];
+  var MAT_NAMES={wood:'🌲 星樹木材',ore:'⛏️ 月鉄鉱石',crystal:'💎 神晶石',stardust:'✨ 星屑',core:'🔮 星核'};
+  var BUILDINGS=[
+    {id:'lab',name:'毛根研究所',desc:'戦闘HPと研究効率を強化',cost:{wood:8,ore:3},effect:'HP +5% / Lv'},
+    {id:'factory',name:'発毛工場',desc:'クリック・自動生産を強化',cost:{wood:12,crystal:2},effect:'生産 +3% / Lv'},
+    {id:'forge',name:'銀河鍛冶場',desc:'装備の鍛造運を高める',cost:{ore:10,crystal:4},effect:'レア率 +2% / Lv'},
+    {id:'temple',name:'神々の神殿',desc:'神格進化の星屑獲得量を強化',cost:{crystal:8,stardust:2},effect:'星屑 +5% / Lv'},
+    {id:'port',name:'惑星宇宙港',desc:'遠征の獲得素材を増やす',cost:{wood:15,ore:8,crystal:3},effect:'遠征 +8% / Lv'}
+  ];
+  var TECHS=[
+    {id:'t1',name:'超効率採集',desc:'遠征素材 +15%',cost:5},
+    {id:'t2',name:'毛根再生理論',desc:'最大HP +20%',cost:8},
+    {id:'t3',name:'星間物流',desc:'全生産 +10%',cost:12},
+    {id:'t4',name:'対ボス戦術',desc:'レイドダメージ +30%',cost:18},
+    {id:'t5',name:'神話装備解析',desc:'鍛造のレア率 +8%',cost:25},
+    {id:'t6',name:'異次元航法',desc:'探索報酬 +35%',cost:40}
+  ];
+  var DIVINE_NAMES=['毛根の神','銀河の神','宇宙創造神','時空の支配者','絶対毛髪神','永劫の毛髪王'];
+  function advDefault(){return {planet:'earth',unlocked:['earth'],energy:5,energyAt:Date.now(),explores:0,rank:1,materials:{wood:0,ore:0,crystal:0,stardust:0,core:0},research:0,buildings:{},tech:{},gear:[],equipped:{weapon:null,armor:null,charm:null,boots:null},crafted:0,raid:{level:1,hp:2500,max:2500,kills:0},guild:{level:1,points:0},divine:0,event:null,eventCount:0,missionDay:'',claimed:{},stats:{boss:0,explore:0,craft:0,planet:0,playSeconds:0,dailyExplore:0,dailyCraft:0,dailyRaidHits:0},seen:{},loginDay:'',loginStreak:0,loginClaimed:false,playClaims:{}};}
+  function adv(){if(!S.adventure)S.adventure=advDefault();var d=S.adventure,base=advDefault();Object.keys(base).forEach(function(k){if(d[k]===undefined)d[k]=base[k];});if(!d.materials)d.materials=base.materials;if(!d.equipped)d.equipped=base.equipped;if(!d.raid)d.raid=base.raid;if(!d.stats)d.stats=base.stats;Object.keys(base.stats).forEach(function(k){if(d.stats[k]===undefined)d.stats[k]=base.stats[k];});if(!d.unlocked)d.unlocked=['earth'];if(!d.playClaims)d.playClaims={};return d;}
+  function matTotal(){var m=adv().materials;return Object.keys(m).reduce(function(a,k){return a+(m[k]||0);},0);}
+  function hasM(cost){var m=adv().materials;return Object.keys(cost).every(function(k){return (m[k]||0)>=cost[k];});}
+  function spendM(cost){if(!hasM(cost))return false;var m=adv().materials;Object.keys(cost).forEach(function(k){m[k]-=cost[k];});return true;}
+  function addM(key,n){var a=adv();a.materials[key]=(a.materials[key]||0)+Math.max(0,Math.floor(n));}
+  function currentPlanet(){var a=adv();return PLANETS.find(function(p){return p.id===a.planet;})||PLANETS[0];}
+  function unlockPlanets(){var a=adv();PLANETS.forEach(function(p){if(S.lifetimeTotal>=p.need&&a.unlocked.indexOf(p.id)<0){a.unlocked.push(p.id);a.stats.planet++;say('🪐 新惑星「'+p.name+'」を発見！');}});}
+  function refreshEnergy(){var a=adv(),now=Date.now(),elapsed=Math.floor((now-(a.energyAt||now))/300000);if(elapsed>0){a.energy=Math.min(5,(a.energy||0)+elapsed);a.energyAt=(a.energyAt||now)+elapsed*300000;}}
+  function makeGear(){var a=adv(),forge=a.buildings.forge||0,tech=a.tech.t5?0.08:0,roll=Math.random()+forge*.02+tech;var rarity=roll>.995?'mythic':roll>.94?'legendary':roll>.78?'epic':roll>.48?'rare':'common';var cfg={common:[1.08,1.04],rare:[1.2,1.1],epic:[1.42,1.2],legendary:[1.8,1.35],mythic:[2.5,1.55]}[rarity];var slot=['weapon','armor','charm','boots'][Math.floor(Math.random()*4)];var names={weapon:['毛根ブレード','星屑の大剣','神域の毛髪槍'],armor:['月面アーマー','銀河毛皮鎧','不滅の頭皮盾'],charm:['星霊のお守り','毛根護符','時空の櫛'],boots:['彗星ブーツ','天空の毛靴','次元歩行具']};var g={id:'g'+Date.now()+Math.random().toString(16).slice(2),slot:slot,name:names[slot][Math.floor(Math.random()*3)],rarity:rarity,atk:slot==='weapon'?cfg[0]:1,hp:slot==='armor'?cfg[1]:1,def:slot==='armor'||slot==='boots'?0.025*(cfg[1]):0,regen:slot==='charm'?0.012:0};a.gear.unshift(g);a.gear=a.gear.slice(0,60);a.crafted++;a.stats.craft++;a.stats.dailyCraft++;return g;}
+  function gearName(g){return g?g.name+' ['+({common:'普通',rare:'レア',epic:'エピック',legendary:'伝説',mythic:'神話'}[g.rarity])+']':'未装備';}
+  function equipGear(id){var a=adv(),g=a.gear.find(function(x){return x.id===id;});if(!g)return;a.equipped[g.slot]=id;renderAdventure();recalc();refresh();save();say('装備した：'+g.name);}
+  function gearBonus(){var a=adv(),b={atk:1,hp:1,def:0,regen:0};Object.keys(a.equipped).forEach(function(slot){var g=a.gear.find(function(x){return x.id===a.equipped[slot];});if(g){b.atk*=g.atk||1;b.hp*=g.hp||1;b.def+=g.def||0;b.regen+=g.regen||0;}});return b;}
+  function eventStart(){var a=adv();if(a.event&&a.event.expires>Date.now())return;var events=[{name:'黄金の毛髪 meteor',desc:'空から黄金の毛髪が降ってきた！',reward:'hair',amount:Math.max(1000,Math.floor((S.hair+100)*.18))},{name:'毛根大暴走',desc:'毛根が覚醒！星屑と研究データを獲得。',reward:'bundle',amount:1},{name:'宇宙商人',desc:'旅する商人が希少素材を置いていった。',reward:'materials',amount:1},{name:'神々の試練',desc:'神々から星屑の祝福が届いた。',reward:'essence',amount:3}];var e=events[Math.floor(Math.random()*events.length)];a.event={name:e.name,desc:e.desc,reward:e.reward,amount:e.amount,expires:Date.now()+120000};}
+  function claimEvent(){var a=adv(),e=a.event;if(!e||e.expires<Date.now())return;if(e.reward==='hair'){S.hair+=e.amount;S.total+=e.amount;S.lifetimeTotal+=e.amount;}else if(e.reward==='bundle'){a.research+=4;addM('crystal',5);addM('stardust',2);}else if(e.reward==='materials'){addM('ore',4);addM('crystal',3);addM('wood',5);}else{a.materials.stardust+=e.amount;}a.eventCount++;a.event=null;unlockPlanets();renderAdventure();recalc();refresh();save();say('🎉 イベント報酬を獲得！');}
+  function renderAdventure(){if(!$('sec-adventure'))return;var a=adv();refreshEnergy();unlockPlanets();var p=currentPlanet(),b=gearBonus();$('adv-rank').textContent='開拓 Lv.'+a.rank;$('adv-explore').textContent=a.explores+'回';$('adv-essence').textContent=fmt(a.materials.stardust||0);$('adv-hours').textContent=(a.stats.playSeconds/3600).toFixed(1)+'時間';$('adv-planet-name').textContent=p.emoji+' '+p.name;$('adv-planet-desc').textContent=p.desc;$('adv-energy').textContent=a.energy+'/5';$('adv-mats').textContent=fmt(matTotal());$('adv-research').textContent=fmt(a.research);$('adv-planet-pills').innerHTML=Object.keys(MAT_NAMES).map(function(k){return '<span class="resource-pill">'+MAT_NAMES[k]+' '+fmt(a.materials[k]||0)+'</span>';}).join('');
+    $('adv-planets').innerHTML=PLANETS.map(function(q){var ok=a.unlocked.indexOf(q.id)>=0,sel=a.planet===q.id;return '<div class="adventure-row"><div class="row-info"><b>'+q.emoji+' '+q.name+(sel?'（探索中）':'')+'</b><small>'+(ok?q.desc:'🔒 生涯毛量 '+fmt(q.need)+'本で解放')+'</small></div><button class="adventure-btn '+(sel?'secondary':'')+'" data-planet="'+q.id+'" '+(!ok||sel?'disabled':'')+'>'+(sel?'滞在中':ok?'移動':'未解放')+'</button></div>';}).join('');
+    $('adv-buildings').innerHTML=BUILDINGS.map(function(x){var lv=a.buildings[x.id]||0,cost={};Object.keys(x.cost).forEach(function(k){cost[k]=Math.ceil(x.cost[k]*Math.pow(1.65,lv));});return '<div class="adventure-row"><div class="row-info"><b>'+x.name+' Lv.'+lv+'</b><small>'+x.desc+' / '+x.effect+'<br>費用：'+Object.keys(cost).map(function(k){return MAT_NAMES[k]+' '+cost[k];}).join('・')+'</small></div><button class="adventure-btn" data-build="'+x.id+'" '+(!hasM(cost)?'disabled':'')+'>建設</button></div>';}).join('');
+    $('adv-materials').innerHTML=Object.keys(MAT_NAMES).map(function(k){return '<span class="resource-pill">'+MAT_NAMES[k]+' '+fmt(a.materials[k]||0)+'</span>';}).join('');
+    $('adv-gear').innerHTML='<div class="adventure-row"><div class="row-info"><b>装備中</b><small>武器：'+gearName(a.gear.find(function(g){return g.id===a.equipped.weapon;}))+'<br>防具：'+gearName(a.gear.find(function(g){return g.id===a.equipped.armor;}))+'<br>護符：'+gearName(a.gear.find(function(g){return g.id===a.equipped.charm;}))+'<br>靴：'+gearName(a.gear.find(function(g){return g.id===a.equipped.boots;}))+'</small></div></div>'+a.gear.slice(0,8).map(function(g){var on=a.equipped[g.slot]===g.id;return '<div class="adventure-row gear-rarity-'+g.rarity+'"><div class="row-info"><b>'+g.name+' ['+g.rarity.toUpperCase()+']</b><small>'+g.slot+' / 攻撃×'+g.atk.toFixed(2)+' / HP×'+g.hp.toFixed(2)+' / 防御+'+Math.round(g.def*100)+'%</small></div><button class="adventure-btn '+(on?'secondary':'')+'" data-equip="'+g.id+'" '+(on?'disabled':'')+'>'+(on?'装備中':'装備')+'</button></div>';}).join('');
+    $('adv-tech').innerHTML=TECHS.map(function(t){var done=!!a.tech[t.id];return '<div class="adventure-row"><div class="row-info"><b>'+t.name+(done?' ✓':'')+'</b><small>'+t.desc+' / 研究データ '+t.cost+'</small></div><button class="adventure-btn" data-tech="'+t.id+'" '+(done||a.research<t.cost?'disabled':'')+'>'+(done?'研究済':'研究')+'</button></div>';}).join('');
+    var day=new Date().toISOString().slice(0,10);if(a.missionDay!==day){a.missionDay=day;a.claimed={};a.stats.dailyExplore=0;a.stats.dailyCraft=0;a.stats.dailyRaidHits=0;a.loginClaimed=false;}
+    var missions=[{id:'m1',name:'今日の採集家',desc:'今日の遠征を1回行う',ok:a.stats.dailyExplore>=1,reward:3,kind:'stardust'},{id:'m2',name:'鍛冶見習い',desc:'装備を1個鍛造する',ok:a.stats.dailyCraft>=1,reward:5,kind:'ore'},{id:'m3',name:'星界の挑戦者',desc:'レイドに累計10回攻撃する',ok:a.stats.dailyRaidHits>=10,reward:4,kind:'crystal'},{id:'m4',name:'銀河開拓者',desc:'惑星を3つ発見する',ok:a.unlocked.length>=3,reward:8,kind:'stardust'}];
+    $('adv-missions').innerHTML=missions.map(function(m){var got=!!a.claimed[m.id];return '<div class="adventure-row"><div class="row-info"><b>'+m.name+'</b><small>'+m.desc+' / 報酬 '+MAT_NAMES[m.kind]+' '+m.reward+'</small></div><button class="adventure-btn" data-mission="'+m.id+'" '+(!m.ok||got?'disabled':'')+'>'+(got?'受取済':m.ok?'受け取る':'挑戦中')+'</button></div>';}).join('');
+    if(a.event&&a.event.expires>Date.now()){$('adv-event-text').textContent='🎁 '+a.event.name+'：'+a.event.desc;$('adv-event-claim').disabled=false;}else{$('adv-event-text').textContent='イベント発生待ち。遠征を続けると発生することがある。';$('adv-event-claim').disabled=true;if(a.event&&a.event.expires<=Date.now())a.event=null;}
+    var raid=a.raid;$('adv-raid-name').textContent=['星喰い竜','虚空の毛根王','時空剃刀神','終焉の毛髪皇'][Math.min(3,Math.floor((raid.level-1)/5))]+' Lv.'+raid.level;$('adv-raid-hp').textContent='HP '+fmt(Math.max(0,raid.hp))+' / '+fmt(raid.max);$('adv-raid-bar').style.width=Math.max(0,raid.hp/raid.max*100)+'%';$('adv-guild-lv').textContent='Lv.'+a.guild.level;$('adv-guild-points').textContent=fmt(a.guild.points);$('adv-guild-bonus').textContent=Math.round((a.guild.level-1)*2)+'%';$('adv-divine-name').textContent=DIVINE_NAMES[Math.min(a.divine,DIVINE_NAMES.length-1)];$('adv-divine-next').textContent=a.divine>=DIVINE_NAMES.length-1?'最高神格到達！':'次の段階：星屑 '+(10+a.divine*15)+' / 必要';$('adv-divine-up').disabled=a.divine>=DIVINE_NAMES.length-1||(a.materials.stardust||0)<10+a.divine*15;
+    var ach=[['惑星開拓',a.unlocked.length,PLANETS.length],['遠征記録',a.explores,100],['装備収集',a.crafted,30],['レイド討伐',a.raid.kills,25],['拠点発展',Object.keys(a.buildings).reduce(function(n,k){return n+(a.buildings[k]||0);},0),25]];$('adv-achievements').innerHTML=ach.map(function(x){var pct=Math.min(100,x[1]/x[2]*100);return '<div class="adventure-row"><div class="row-info"><b>'+x[0]+'：'+x[1]+' / '+x[2]+'</b><div class="progress-line"><i style="width:'+pct+'%"></i></div></div></div>';}).join('');
+    var hours=a.stats.playSeconds/3600, milestones=[1,10,50,100,250,500,1000];$('adv-playtime').innerHTML=milestones.map(function(h){var got=!!a.playClaims[h],ok=hours>=h;return '<div class="adventure-row"><div class="row-info"><b>累計 '+h+' 時間プレイ</b><small>報酬：星屑 '+(h>=500?100:h>=100?30:h>=10?10:2)+' / '+(ok?'達成':'進行中')+'</small><div class="progress-line"><i style="width:'+Math.min(100,hours/h*100)+'%"></i></div></div><button class="adventure-btn" data-playclaim="'+h+'" '+(!ok||got?'disabled':'')+'>'+(got?'受取済':'受け取る')+'</button></div>';}).join('');
+    $('adv-login-info').textContent='連続ログイン '+a.loginStreak+'日目。毎日受け取ると星屑が増える！';$('adv-login-claim').disabled=!!a.loginClaimed; if(a.loginClaimed)$('adv-login-claim').textContent='本日のログイン報酬は受取済';
+  }
+  function expedition(){var a=adv();refreshEnergy();if(a.energy<=0){say('遠征チケットがありません。5分ごとに1回復！');return;}a.energy--;a.explores++;a.stats.explore++;a.stats.dailyExplore++;var p=currentPlanet(),n=1+(a.buildings.port||0)*.08+(a.tech.t1?.15:0)+(a.tech.t6?.35:0);p.mats.forEach(function(k){addM(k,(2+Math.floor(Math.random()*4))*n);});a.research+=1+Math.floor(Math.random()*2);a.rank=1+Math.floor(a.explores/10)+Math.floor(a.unlocked.length/2);if(Math.random()<.28)eventStart();if(Math.random()<.08+(a.tech.t5?.08:0)){var g=makeGear();say('✨ 遠征で装備発見！ '+g.name);}else say('⛏️ '+p.name+'で採集成功！素材と研究データを獲得');renderAdventure();save();}
+  function build(id){var a=adv(),x=BUILDINGS.find(function(v){return v.id===id;});if(!x)return;var lv=a.buildings[id]||0,c={};Object.keys(x.cost).forEach(function(k){c[k]=Math.ceil(x.cost[k]*Math.pow(1.65,lv));});if(!spendM(c))return;a.buildings[id]=lv+1;renderAdventure();recalc();refresh();save();say(x.name+'をLv.'+(lv+1)+'に強化！');}
+  function research(id){var a=adv(),t=TECHS.find(function(v){return v.id===id;});if(!t||a.tech[id]||a.research<t.cost)return;a.research-=t.cost;a.tech[id]=true;renderAdventure();recalc();refresh();save();say('研究完了：'+t.name);}
+  function craft(){var a=adv(),cost={ore:5,crystal:3,wood:2};if(!spendM(cost)){say('鍛造には月鉄5・神晶3・木材2が必要！');return;}var g=makeGear();renderAdventure();recalc();refresh();save();say('鍛造成功！ '+g.name+' ['+g.rarity+']');}
+  function raidHit(){var a=adv(),r=a.raid,bonus=gearBonus(),dmg=Math.max(1,Math.floor(BATTLE_ATK*bonus.atk*(1+(a.tech.t4?.3:0))*(1+(a.guild.level-1)*.015)));r.hp-=dmg;r.hits=(r.hits||0)+1;a.stats.dailyRaidHits++;addM('ore',1);if(r.hp<=0){r.kills++;a.stats.boss++;a.materials.stardust+=5+Math.floor(r.level/2);a.materials.core+=1;var g=makeGear();say('🐉 レイドボス討伐！星屑と星核、装備「'+g.name+'」を獲得！');r.level++;r.max=Math.floor(r.max*1.8+1200);r.hp=r.max;}else say('⚔️ レイドに '+fmt(dmg)+' ダメージ！');renderAdventure();save();}
+  function guildContribute(){var a=adv();if(!spendM({wood:5,ore:3}))return;a.guild.points+=10;var need=a.guild.level*50;if(a.guild.points>=need){a.guild.points-=need;a.guild.level++;say('🏰 開拓団がLv.'+a.guild.level+'に成長！');}else say('開拓団に素材を寄付！貢献度+10');renderAdventure();recalc();refresh();save();}
+  function divineUp(){var a=adv(),cost=10+a.divine*15;if(a.divine>=DIVINE_NAMES.length-1||a.materials.stardust<cost)return;a.materials.stardust-=cost;a.divine++;renderAdventure();recalc();refresh();save();say('🔱 神格進化！ '+DIVINE_NAMES[a.divine]+'に到達！');}
+  function claimMission(id){var a=adv(),day=new Date().toISOString().slice(0,10);if(a.missionDay!==day){a.missionDay=day;a.claimed={};}var missions={m1:{ok:a.stats.dailyExplore>=1,k:'stardust',n:3},m2:{ok:a.stats.dailyCraft>=1,k:'ore',n:5},m3:{ok:a.stats.dailyRaidHits>=10,k:'crystal',n:4},m4:{ok:a.unlocked.length>=3,k:'stardust',n:8}};var m=missions[id];if(!m||!m.ok||a.claimed[id])return;a.claimed[id]=true;addM(m.k,m.n);renderAdventure();save();say('📜 ミッション達成報酬を受け取った！');}
+  function claimLogin(){var a=adv();if(a.loginClaimed)return;a.loginClaimed=true;addM('stardust',Math.min(20,2+a.loginStreak));addM('wood',5+a.loginStreak);renderAdventure();save();say('🌅 ログイン報酬を獲得！連続 '+a.loginStreak+' 日目');}
+  function claimPlaytime(h){var a=adv(),hours=a.stats.playSeconds/3600;if(hours<h||a.playClaims[h])return;a.playClaims[h]=true;addM('stardust',h>=500?100:h>=100?30:h>=10?10:2);renderAdventure();save();say('🏅 プレイ時間 '+h+' 時間達成報酬！');}
+  $('adv-login-claim').addEventListener('click',claimLogin);
+  $('adv-expedition').addEventListener('click',expedition);$('adv-craft').addEventListener('click',craft);$('adv-raid-hit').addEventListener('click',raidHit);$('adv-guild-contribute').addEventListener('click',guildContribute);$('adv-divine-up').addEventListener('click',divineUp);$('adv-event-claim').addEventListener('click',claimEvent);
+  $('sec-adventure').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.planet){adv().planet=t.dataset.planet;renderAdventure();save();}if(t.dataset.build)build(t.dataset.build);if(t.dataset.tech)research(t.dataset.tech);if(t.dataset.equip)equipGear(t.dataset.equip);if(t.dataset.mission)claimMission(t.dataset.mission);if(t.dataset.playclaim)claimPlaytime(Number(t.dataset.playclaim));});
+
+  function recalc() {
+    CM = 1; FM = 1;
+    RES.forEach(function (r) { if (S.res[r.id]) { CM *= r.click; FM *= r.fac; } });
+
+    var gMult = 1;
+    var gTotal = 0;
+    GOD_LIST.forEach(function (g) {
+      var glv = S.god[g.id] || 0;
+      if (glv > 0) {
+        gTotal += glv;
+        gMult *= Math.pow(g.mult, glv);
+      }
+    });
+    GOD_MULT = gMult;
+
+    var achCnt = unlockedAchCount();
+    ACH_MULT = 1 + achCnt * 0.03;
+
+    var s1 = S.sskill.s1 || 0;
+    var s2 = S.sskill.s2 || 0;
+    var s3 = S.sskill.s3 || 0;
+
+    SOUL_MULT = (1 + S.souls * 0.5) * Math.pow(2, s1);
+    CRIT_RATE = Math.min(0.5, 0.05 + s2 * 0.03 + gTotal * 0.005);
+    CRIT_MULT = 7 + s2 * 3;
+
+    var feverMult = feverTimer > 0 ? 7 : 1;
+    var cfMult = clickFrenzyTimer > 0 ? 777 : 1;
+
+    var add = 0, ps = 0;
+    CLICKS.forEach(function (d) {
+      var lv = S.click[d.id] || 0;
+      if (lv > 0) add += d.add * lv * milestoneMult(lv);
+    });
+    FACS.forEach(function (d) {
+      var lv = S.fac[d.id] || 0;
+      if (lv > 0) ps += d.rate * lv * milestoneMult(lv);
+    });
+
+    var totalMult = SOUL_MULT * GOD_MULT * ACH_MULT;
+    PC = (1 + add) * CM * totalMult * feverMult * cfMult;
+    var advState = adv();
+    var productionBonus = (1 + (advState.buildings.factory || 0) * .03) * (1 + (advState.tech.t3 ? .10 : 0)) * (1 + (advState.guild.level - 1) * .02);
+    PS = ps * FM * totalMult * feverMult * productionBonus;
+    PC *= productionBonus;
+
+    var bMult = 1;
+    BATTLE_SKILLS.forEach(function (b) {
+      var lv = S.bskill[b.id] || 0;
+      if (lv > 0) bMult *= Math.pow(b.mult, lv);
+    });
+    BATTLE_MULT = bMult * Math.pow(3, s3) * Math.sqrt(GOD_MULT);
+    var basePower = Math.max(1, Math.pow(1 + S.hair, 0.65) * 2 + PS * 0.8 + PC * 2);
+    var bu = S.battleUp || (S.battleUp = { hp: 0, atk: 0, def: 0, regen: 0, weapon: 0, armor: 0 });
+    var av = adv(), gb = gearBonus();
+    var buildingAtk = 1 + (av.buildings.lab || 0) * 0.015;
+    BATTLE_ATK = Math.floor(basePower * BATTLE_MULT * (1 + bu.atk * 0.22) * Math.pow(1.45, bu.weapon || 0) * gb.atk * (1 + (av.tech.t4 ? .12 : 0)) * buildingAtk * (1 + (av.guild.level - 1) * .015) * (1 + av.divine * .12));
+    BATTLE_DEF = Math.min(0.82, (bu.def || 0) * 0.035 + (bu.armor || 0) * 0.08 + gb.def + (av.buildings.lab || 0) * .004);
+    BATTLE_REGEN = (bu.regen || 0) * 0.018 + gb.regen;
+    S.myMaxHp = Math.max(100, Math.floor((100 + Math.log10(1 + S.total) * 120 + S.rebirths * 250 + gTotal * 200) * (1 + (bu.hp || 0) * 0.28) * Math.pow(1.35, bu.armor || 0) * gb.hp * (1 + (av.tech.t2 ? .2 : 0)) * (1 + (av.buildings.lab || 0) * .05)));
+    if (S.myHp > S.myMaxHp) S.myHp = S.myMaxHp;
+  }
+
+  function save() {
+    try { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    queueOnlineSave();
+  }
+
+  var offlineMsg = '';
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY) || localStorage.getItem('fusafusa-clicker-dx-v2') || localStorage.getItem('fusafusa-clicker-dx-v1');
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      var f = fresh();
+      for (var k in f) { if (o[k] !== undefined) f[k] = o[k]; }
+      if (!f.lifetimeTotal) f.lifetimeTotal = f.total || 0;
+      if (!f.battleUp) f.battleUp = { hp: 0, atk: 0, def: 0, regen: 0, weapon: 0, armor: 0 };
+      S = f;
+      setupWave(S.wave, true);
+      recalc();
+      var sec = Math.min(Math.max((Date.now() - S.t) / 1000, 0), 14400);
+      var gain = PS * sec * 0.6;
+      if (gain >= 1) {
+        S.hair += gain; S.total += gain; S.lifetimeTotal += gain;
+        offlineMsg = '留守のあいだに ' + fmt(gain) + '本 生えました！';
+      }
+    } catch (e) { S = fresh(); setupWave(1, false); }
+  }
+
+  /* ---- サウンドボタン ---- */
+  var btnSe = $('btn-se'), btnBgm = $('btn-bgm');
+  btnSe.addEventListener('click', function () {
+    var on = Sound.toggleSe();
+    btnSe.classList.toggle('on', on);
+    btnSe.textContent = on ? '🔊 効果音' : '🔇 効果音';
+  });
+  btnBgm.addEventListener('click', function () {
+    var on = Sound.toggleBgm();
+    btnBgm.classList.toggle('on', on);
+    btnBgm.textContent = on ? '🎵 音楽 ON' : '🎵 音楽';
+  });
+
+  /* ---- タブ＆まとめ買い切り替え ---- */
+  var currentTab = 'click';
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  var sections = {
+    click: $('sec-click'),
+    fac: $('sec-fac'),
+    res: $('sec-res'),
+    god: $('sec-god'),
+    battle: $('sec-battle'),
+    rebirth: $('sec-rebirth'),
+    rank: $('sec-rank'),
+    adventure: $('sec-adventure')
+  };
+  var bulkBar = $('bulk-bar');
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentTab = btn.getAttribute('data-tab');
+      tabBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      for (var k in sections) sections[k].hidden = (k !== currentTab);
+      bulkBar.hidden = !(currentTab === 'click' || currentTab === 'fac');
+      if (currentTab === 'rank') updateRankUI();
+      if (currentTab === 'god') renderAchievements();
+      if (currentTab === 'adventure') renderAdventure();
+    });
+  });
+
+  document.querySelectorAll('.bulk-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      bulkMode = btn.getAttribute('data-bulk') || '1';
+      document.querySelectorAll('.bulk-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      refresh();
+    });
+  });
+
+  /* ---- ショップカード生成 ---- */
+  var refs = [];
+  function mkItem(parent, kind, d) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item' + (kind === 'fac' ? ' fac-item' : (kind === 'res' || kind === 'soul' || kind === 'god') ? ' res-item' : '');
+
+    var icon = document.createElement('div');
+    icon.className = 'item-icon';
+    icon.textContent = d.icon;
+    b.appendChild(icon);
+
+    var body = document.createElement('div');
+    body.className = 'item-body';
+    var top = document.createElement('div');
+    top.className = 'item-top';
+    var nm = document.createElement('span');
+    nm.className = 'name';
+    nm.textContent = d.name;
+    top.appendChild(nm);
+
+    var badge = null, multBadge = null, mileHint = null;
+    if (kind !== 'res') {
+      badge = document.createElement('span');
+      badge.className = 'lvl-badge';
+      top.appendChild(badge);
+    }
+    if (kind === 'click' || kind === 'fac') {
+      multBadge = document.createElement('span');
+      multBadge.className = 'mult-badge';
+      top.appendChild(multBadge);
+    }
+    body.appendChild(top);
+
+    var ds = document.createElement('span');
+    ds.className = 'desc';
+    body.appendChild(ds);
+
+    if (kind === 'click' || kind === 'fac') {
+      mileHint = document.createElement('span');
+      mileHint.className = 'mile-hint';
+      body.appendChild(mileHint);
+    }
+
+    b.appendChild(body);
+
+    var costBox = document.createElement('div');
+    costBox.className = 'cost-box';
+    var costPill = document.createElement('span');
+    costPill.className = 'cost-pill';
+    var costSub = document.createElement('span');
+    costSub.className = 'cost-sub';
+    costBox.appendChild(costPill);
+    costBox.appendChild(costSub);
+    b.appendChild(costBox);
+
+    b.addEventListener('click', function () { buy(kind, d); });
+    parent.appendChild(b);
+    refs.push({ kind: kind, d: d, el: b, badge: badge, multBadge: multBadge, mileHint: mileHint, desc: ds, costPill: costPill, costSub: costSub });
+  }
+
+  CLICKS.forEach(function (d) { mkItem($('lc'), 'click', d); });
+  FACS.forEach(function (d) { mkItem($('lf'), 'fac', d); });
+  RES.forEach(function (d) { mkItem($('lr'), 'res', d); });
+  GOD_LIST.forEach(function (d) { mkItem($('lg'), 'god', d); });
+  BATTLE_SKILLS.forEach(function (d) { mkItem($('lb'), 'bskill', d); });
+  SOUL_SKILLS.forEach(function (d) { mkItem($('ls'), 'soul', d); });
+
+  function buy(kind, d) {
+    if (kind === 'res') {
+      if (S.res[d.id] || S.hair < d.cost) return;
+      S.hair -= d.cost; S.res[d.id] = 1;
+      if (d.id === 'r13') spawnPest();
+    } else if (kind === 'god') {
+      var glv = S.god[d.id] || 0;
+      var gc = Math.ceil(d.baseCost * Math.pow(d.grow, glv));
+      if (S.hair < gc) return;
+      S.hair -= gc; S.god[d.id] = glv + 1;
+      say('🪷 「' + d.name + '」を1柱お迎えしました！');
+    } else if (kind === 'soul') {
+      var lv = S.sskill[d.id] || 0;
+      if (d.id === 's5' && lv >= 10) return;
+      var c = Math.ceil(d.base * Math.pow(d.grow, lv));
+      if (S.souls < c) return;
+      S.souls -= c; S.sskill[d.id] = lv + 1;
+    } else if (kind === 'bskill') {
+      var lv = S.bskill[d.id] || 0;
+      var c = Math.ceil(d.base * Math.pow(d.grow, lv));
+      if (S.hair < c) return;
+      S.hair -= c; S.bskill[d.id] = lv + 1;
+    } else {
+      var map = kind === 'click' ? S.click : S.fac;
+      var lv = map[d.id] || 0;
+      var count = getBuyCount(d.base, d.grow, lv);
+      var c = bulkCost(d.base, d.grow, lv, count);
+      if (S.hair < c) return;
+      S.hair -= c;
+      map[d.id] = lv + count;
+    }
+    Sound.playBuy(kind);
+    recalc(); refresh(); save();
+  }
+
+  /* ---- 1クリック神招来ボタン ---- */
+  $('btn-summon-god').addEventListener('click', function () {
+    // 買える中で最も神格が高い神、または最初の神を対象
+    var target = GOD_LIST[0];
+    for (var i = GOD_LIST.length - 1; i >= 0; i--) {
+      var g = GOD_LIST[i];
+      var glv = S.god[g.id] || 0;
+      var gc = Math.ceil(g.baseCost * Math.pow(g.grow, glv));
+      if (S.hair >= gc) { target = g; break; }
+    }
+    buy('god', target);
+  });
+
+  /* ---- 毛根おみくじ（1時間に1回無料） ---- */
+  $('btn-omikuji').addEventListener('click', function () {
+    var now = Date.now();
+    var cool = 3600 * 1000;
+    if (now - (S.lastOmikuji || 0) < cool) {
+      var remMin = Math.ceil((cool - (now - S.lastOmikuji)) / 60000);
+      say('🎋 おみくじはあと約 ' + remMin + '分 後に引けます');
+      return;
+    }
+    S.lastOmikuji = now;
+    Sound.playStageUp();
+    var roll = Math.random();
+    if (roll < 0.35) {
+      var bonus = Math.max(PS * 300, PC * 500, 500);
+      S.hair += bonus; S.total += bonus; S.lifetimeTotal += bonus;
+      say('🎋【大吉】仏の慈悲で +' + fmt(bonus) + '本 発毛！');
+    } else if (roll < 0.7) {
+      feverTimer = Math.max(feverTimer, 45);
+      document.body.classList.add('fever-mode');
+      say('🎋【中吉】45秒間 全生産 7倍フィーバー！');
+    } else {
+      clickFrenzyTimer = Math.max(clickFrenzyTimer, 20);
+      document.body.classList.add('click-frenzy-mode');
+      say('🎋【超吉】20秒間 クリック発毛量 777倍狂乱！');
+    }
+    recalc(); refresh(); save();
+  });
+
+  /* =========================================================
+     ✨ 黄金の毛根＆🪲 抜け毛の使徒（中毒ギミック）
+     ========================================================= */
+  var activeGolden = null;
+  function spawnGoldenHair() {
+    if (activeGolden || document.hidden) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'golden-hair';
+    btn.textContent = '🌟';
+    btn.title = '黄金の毛根！クリックでフィーバー発動！';
+    var x = 15 + Math.random() * 70;
+    var y = 18 + Math.random() * 64;
+    btn.style.left = x + 'vw';
+    btn.style.top = y + 'vh';
+
+    var removeTimer = setTimeout(function () {
+      if (btn.parentNode) btn.remove();
+      activeGolden = null;
+    }, 11000);
+
+    btn.addEventListener('click', function () {
+      clearTimeout(removeTimer);
+      btn.remove();
+      activeGolden = null;
+      S.goldenCount = (S.goldenCount || 0) + 1;
+      Sound.playStageUp();
+
+      var s6 = S.sskill.s6 || 0;
+      var r = Math.random();
+      if (r < 0.45) {
+        feverTimer = 30 + s6 * 5;
+        document.body.classList.add('fever-mode');
+        say('🔥 黄金フィーバー発動！ ' + feverTimer + '秒間 全生産 7倍！');
+      } else if (r < 0.75) {
+        clickFrenzyTimer = 15 + s6 * 3;
+        document.body.classList.add('click-frenzy-mode');
+        say('⚡ クリック狂乱発動！ ' + clickFrenzyTimer + '秒間 クリック 777倍！');
+      } else {
+        var bonus = Math.max(PS * 180, PC * 300, 100);
+        S.hair += bonus; S.total += bonus; S.lifetimeTotal += bonus;
+        say('🌟 黄金の毛根ラッキー！ +' + fmt(bonus) + '本 獲得！');
+      }
+      recalc(); refresh();
+    });
+
+    document.body.appendChild(btn);
+    activeGolden = btn;
+  }
+
+  // 抜け毛の使徒（研究r13で解放、最大3体まで出現・クリック退治で毛量ボーナス）
+  var pestLayer = $('pest-layer');
+  var pests = [];
+  function spawnPest() {
+    if (!S.res.r13 || pests.length >= 3) return;
+    var p = document.createElement('button');
+    p.type = 'button';
+    p.className = 'shed-pest';
+    p.textContent = '🪲';
+    var angle = Math.random() * Math.PI * 2;
+    var px = 50 + Math.cos(angle) * 34;
+    var py = 45 + Math.sin(angle) * 34;
+    p.style.left = px + '%';
+    p.style.top = py + '%';
+    var stored = Math.max(PS * 25, PC * 40, 50);
+
+    p.addEventListener('click', function (e) {
+      e.stopPropagation();
+      p.remove();
+      pests = pests.filter(function (x) { return x !== p; });
+      S.pestKills = (S.pestKills || 0) + 1;
+      var reward = stored * 1.8;
+      S.hair += reward; S.total += reward; S.lifetimeTotal += reward;
+      Sound.playCrit();
+      say('🪲 抜け毛の使徒を退治！ +' + fmt(reward) + '本 奪還！');
+      recalc(); refresh();
+    });
+
+    pestLayer.appendChild(p);
+    pests.push(p);
+  }
+
+  /* ---- 実績描画 ---- */
+  function renderAchievements() {
+    var grid = $('ach-list');
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(function (a) {
+      var ok = a.check();
+      var box = document.createElement('div');
+      box.className = 'ach-box' + (ok ? ' unlocked' : '');
+      box.innerHTML =
+        '<div class="ach-title">' + (ok ? '🏆 ' : '🔒 ') + escapeHtml(a.title) + '</div>' +
+        '<div class="ach-desc">' + escapeHtml(a.desc) + '</div>';
+      grid.appendChild(box);
+    });
+  }
+
+  /* =========================================================
+     ⚔️ 毛根バトルシステム
+     ========================================================= */
+  var battleLogEl = $('battle-log');
+  function logBattle(msg) {
+    var line = document.createElement('div');
+    line.textContent = msg;
+    battleLogEl.appendChild(line);
+    while (battleLogEl.children.length > 12) battleLogEl.removeChild(battleLogEl.firstChild);
+    battleLogEl.scrollTop = battleLogEl.scrollHeight;
+  }
+
+  function setupWave(w, keepHp) {
+    S.wave = w;
+    var en = ENEMIES[(w - 1) % ENEMIES.length];
+    var cycle = Math.floor((w - 1) / ENEMIES.length);
+    $('en-fighter').textContent = en.emoji;
+    $('en-name').textContent = (cycle > 0 ? '真'.repeat(Math.min(cycle, 3)) + '・' : '') + en.name + ' Lv.' + w;
+    var isBoss = w % 5 === 0;
+    if (isBoss) { $('en-name').textContent = '👑 BOSS・' + $('en-name').textContent; $('en-fighter').textContent = '🐉'; }
+    var maxHp = Math.floor(45 * Math.pow(2.1, w - 1) * (isBoss ? 4.5 : 1));
+    S.enemyMaxHp = maxHp;
+    if (!keepHp || !S.enemyHp || S.enemyHp > maxHp) S.enemyHp = maxHp;
+    $('en-reward').textContent = fmt(waveReward(w));
+  }
+
+  function waveReward(w) {
+    var s3 = S.sskill.s3 || 0;
+    return Math.floor(80 * Math.pow(2.08, w - 1) * Math.pow(3, s3) * (w % 5 === 0 ? 4 : 1));
+  }
+
+  function doBattleTurn() {
+    recalc();
+    var myEl = $('my-fighter'), enEl = $('en-fighter');
+    myEl.classList.remove('atk'); enEl.classList.remove('hit');
+    void myEl.offsetWidth;
+    myEl.classList.add('atk'); enEl.classList.add('hit');
+    setTimeout(function () { myEl.classList.remove('atk'); }, 160);
+
+    var isCrit = Math.random() < CRIT_RATE;
+    var dmg = Math.max(1, Math.floor(BATTLE_ATK * (isCrit ? CRIT_MULT : 1)));
+    S.enemyHp -= dmg;
+    if (S.enemyHp <= 0) {
+      var defeatedWave = S.wave, rew = waveReward(S.wave), boss = defeatedWave % 5 === 0;
+      if(boss){var advData=adv();advData.stats.boss++;addM('stardust',1);}
+      S.hair += rew; S.total += rew; S.lifetimeTotal += rew;
+      Sound.playHit(true);
+      logBattle((boss ? '👑 BOSS撃破！！ ' : '🎉 ') + 'Wave ' + defeatedWave + ' クリア！ +' + fmt(rew) + '本');
+      setupWave(S.wave + 1, false);
+      S.myHp = Math.min(S.myMaxHp, S.myHp + Math.floor(S.myMaxHp * (boss ? .5 : .22)));
+    } else {
+      Sound.playHit(false);
+      var enAtk = Math.max(1, Math.floor(6 * Math.pow(1.65, S.wave - 1) * (S.wave % 5 === 0 ? 1.65 : 1)));
+      var actualDamage = Math.max(1, Math.floor(enAtk * (1 - BATTLE_DEF)));
+      S.myHp -= actualDamage;
+      if (BATTLE_REGEN > 0) S.myHp = Math.min(S.myMaxHp, S.myHp + Math.floor(S.myMaxHp * BATTLE_REGEN));
+      if (S.myHp <= 0) {
+        var lost = S.wave;
+        S.wave = Math.max(1, S.wave - 1);
+        setupWave(S.wave, false);
+        S.myHp = Math.max(1, Math.floor(S.myMaxHp * .65));
+        logBattle('💥 毛髪軍が敗北！ Wave ' + lost + ' から一時撤退… Wave ' + S.wave + ' で再起だ！');
+      } else {
+        logBattle((isCrit ? '⚡会心！ ' : '💥 ') + fmt(dmg) + 'ダメージ！ 反撃 -' + fmt(actualDamage) + (BATTLE_REGEN ? ' / 再生 +' + fmt(Math.floor(S.myMaxHp*BATTLE_REGEN)) : ''));
+      }
+    }
+    refresh();
+  }
+
+  var BATTLE_UPGRADES = [
+    { id:'hp', base:450, grow:2.1, label:'体力トレーニング', desc:function(l){return '最大HP +' + Math.round((l+1)*28) + '%'} },
+    { id:'atk', base:650, grow:2.25, label:'毛根パワー鍛錬', desc:function(l){return '攻撃力 +' + Math.round((l+1)*22) + '%'} },
+    { id:'def', base:900, grow:2.35, label:'頭皮バリア', desc:function(l){return '被ダメージ軽減 +' + ((l+1)*3.5).toFixed(1) + '%'} },
+    { id:'regen', base:1400, grow:2.5, label:'毛根再生術', desc:function(l){return '毎ターン最大HPの ' + ((l+1)*1.8).toFixed(1) + '% 回復'} },
+    { id:'weapon', base:3200, grow:2.8, label:'神話のヘアソード', desc:function(l){return '攻撃倍率 ×' + Math.pow(1.45,l+1).toFixed(2)} },
+    { id:'armor', base:4200, grow:2.9, label:'不滅の毛髪アーマー', desc:function(l){return '最大HP＆防御力アップ Lv.' + (l+1)} }
+  ];
+  function battleUpgradeCost(u) { return Math.floor(u.base * Math.pow(u.grow, (S.battleUp[u.id] || 0))); }
+  function refreshBattleUpgrades() {
+    BATTLE_UPGRADES.forEach(function(u){
+      var lv = S.battleUp[u.id] || 0, cost = battleUpgradeCost(u);
+      $('up-'+u.id+'-info').textContent = 'Lv.' + lv + ' → ' + u.desc(lv);
+      $('up-'+u.id+'-cost').textContent = '費用 ' + fmt(cost) + '本';
+      $('up-'+u.id).disabled = S.hair < cost;
+      $('up-'+u.id).style.opacity = S.hair < cost ? '.58' : '1';
+    });
+  }
+  BATTLE_UPGRADES.forEach(function(u){
+    $('up-'+u.id).addEventListener('click', function(){
+      var cost = battleUpgradeCost(u);
+      if (S.hair < cost) { say('毛量が足りない！あと ' + fmt(cost-S.hair) + '本必要'); return; }
+      S.hair -= cost; S.battleUp[u.id] = (S.battleUp[u.id] || 0) + 1;
+      recalc(); S.myHp = Math.min(S.myMaxHp, S.myHp + Math.floor(S.myMaxHp*.2));
+      Sound.playBuy('res'); logBattle('✨ ' + u.label + ' を Lv.' + S.battleUp[u.id] + ' に強化！');
+      refresh(); save();
+    });
+  });
+
+  $('btn-attack').addEventListener('click', doBattleTurn);
+  $('btn-auto-battle').addEventListener('click', function () {
+    autoBattle = !autoBattle;
+    var btn = $('btn-auto-battle');
+    btn.classList.toggle('on', autoBattle);
+    btn.textContent = autoBattle ? '🤖 自動戦闘: ON' : '🤖 自動戦闘: OFF';
+  });
+
+  /* =========================================================
+     ✨ 毛根転生（再生）システム
+     ========================================================= */
+  function calcSoulGain() {
+    if (S.total < 1e6) return 0;
+    var exp = Math.log10(S.total / 1e6);
+    return Math.floor(Math.pow(10, exp * 0.45) * (1 + S.rebirths * 0.25));
+  }
+
+  $('btn-do-rebirth').addEventListener('click', function () {
+    var gain = calcSoulGain();
+    if (gain <= 0) return;
+    Sound.playStageUp();
+    S.souls += gain;
+    S.rebirths++;
+    var s4 = S.sskill.s4 || 0;
+    var startHair = s4 > 0 ? Math.pow(100, s4) * 100 : 0;
+    S.hair = startHair;
+    S.total = startHair;
+    S.click = {};
+    S.fac = {};
+    S.res = {};
+    S.bskill = {};
+    setupWave(1, false);
+    S.myHp = S.myMaxHp;
+    recalc();
+    refresh();
+    save();
+    say('✨ 毛根転生完了！ +' + fmt(gain) + ' 魂を獲得（神＆魂スキルは保持）！');
+  });
+
+  /* =========================================================
+     🏆 友達対戦コード＆ランキング
+     ========================================================= */
+  function encodeCode() {
+    var payload = {
+      n: (S.name || 'あなた').slice(0, 12),
+      t: S.lifetimeTotal,
+      s: STAGES[stageIndex(S.lifetimeTotal)].name,
+      r: S.rebirths
+    };
+    try {
+      return 'FUSA-' + btoa(encodeURIComponent(JSON.stringify(payload)));
+    } catch (e) { return ''; }
+  }
+
+  function decodeCode(str) {
+    str = (str || '').trim();
+    if (!str.startsWith('FUSA-')) return null;
+    try {
+      var json = decodeURIComponent(atob(str.slice(5)));
+      var o = JSON.parse(json);
+      if (!o || typeof o.n !== 'string' || typeof o.t !== 'number') return null;
+      return { name: o.n.slice(0, 12), total: Math.max(0, o.t), stage: o.s || 'つるつる', rebirth: o.r || 0, isFriend: true };
+    } catch (e) { return null; }
+  }
+
+  function updateRankUI() {
+    $('player-name').value = S.name || 'あなた';
+    $('my-code').value = encodeCode();
+
+    var list = CPU_RIVALS.map(function (c) {
+      return { name: c.name, total: c.total, stage: c.stage, rebirth: c.rebirth, type: 'cpu' };
+    });
+    (S.friends || []).forEach(function (f) {
+      list.push({ name: f.name, total: f.total, stage: f.stage, rebirth: f.rebirth, type: 'friend' });
+    });
+    list.push({
+      name: S.name || 'あなた',
+      total: S.lifetimeTotal,
+      stage: STAGES[stageIndex(S.lifetimeTotal)].name,
+      rebirth: S.rebirths,
+      type: 'me'
+    });
+
+    list.sort(function (a, b) { return b.total - a.total; });
+
+    var tbody = $('rank-body');
+    tbody.innerHTML = '';
+    list.forEach(function (row, i) {
+      var tr = document.createElement('tr');
+      tr.className = 'rank-row ' + row.type;
+      var rankCls = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+      var tag = row.type === 'me' ? ' (自分)' : row.type === 'friend' ? ' 🌟友達' : '';
+      tr.innerHTML =
+        '<td><span class="rank-badge ' + rankCls + '">' + (i + 1) + '</span></td>' +
+        '<td>' + escapeHtml(row.name) + tag + '</td>' +
+        '<td>' + escapeHtml(row.stage) + ' / 転生' + row.rebirth + '</td>' +
+        '<td style="text-align:right;font-weight:700;">' + fmt(row.total) + '本</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+
+  /* =========================================================
+     Supabaseオンライン連携（拾い屋ブログと同じプロジェクト）
+     公開用 publishable key のみ使用。秘密鍵はHTMLに置かない。
+     ========================================================= */
+  var SUPABASE_URL = 'https://kgsgnkfyraahuzdwqmso.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_g0XSHV89mgckBopvOIL8Ew_MYgx_Ay4';
+  var onlineClient = null, onlineUser = null, onlineSaveTimer = null;
+  var onlineBusy = false, onlineLoadStartedFor = null;
+
+  function onlineStatus(message, isError) {
+    var el = $('online-status');
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = isError ? 'var(--red)' : 'var(--muted)';
+  }
+  function onlineUserLabel() {
+    $('online-user').textContent = onlineUser
+      ? 'ログイン中：' + (onlineUser.email || 'プレイヤー')
+      : 'ログインしていません';
+  }
+  function onlineReady() {
+    if (!onlineClient) { onlineStatus('Supabaseに接続できていません', true); return false; }
+    return true;
+  }
+  function connectOnline() {
+    if (!window.supabase || !window.supabase.createClient) {
+      onlineStatus('Supabaseライブラリを読み込めません。通信環境を確認してください。', true);
+      return;
+    }
+    try {
+      onlineClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      onlineStatus('Supabase接続済み。ログインまたは新規登録してください。');
+      onlineClient.auth.getSession().then(function (result) {
+        if (result.error) throw result.error;
+        onlineUser = result.data.session ? result.data.session.user : null;
+        onlineUserLabel();
+        if (onlineUser) {
+          refreshOnlineRank();
+          loadOnlineSaveOnce();
+        }
+      }).catch(function (error) {
+        onlineStatus('接続エラー：' + error.message, true);
+      });
+      onlineClient.auth.onAuthStateChange(function (event, session) {
+        onlineUser = session ? session.user : null;
+        onlineUserLabel();
+        if (onlineUser) {
+          refreshOnlineRank();
+          if (event === 'SIGNED_IN') loadOnlineSaveOnce();
+        } else {
+          onlineLoadStartedFor = null;
+        }
+      });
+    } catch (error) {
+      onlineStatus('接続エラー：' + error.message, true);
+    }
+  }
+  function onlineAuth(mode) {
+    if (!onlineReady()) return;
+    var email = $('online-email').value.trim();
+    var password = $('online-password').value;
+    if (!email || !password) {
+      onlineStatus('メールアドレスとパスワードを入力してください', true);
+      return;
+    }
+    if (password.length < 6) {
+      onlineStatus('パスワードは6文字以上にしてください', true);
+      return;
+    }
+    onlineStatus(mode === 'signup' ? 'アカウント作成中…' : 'ログイン中…');
+    var request = mode === 'signup'
+      ? onlineClient.auth.signUp({ email: email, password: password })
+      : onlineClient.auth.signInWithPassword({ email: email, password: password });
+    request.then(function (result) {
+      if (result.error) throw result.error;
+      if (mode === 'signup' && result.data.user && !result.data.session) {
+        onlineStatus('確認メールを送信しました。メール内のリンクを開いてからログインしてください。');
+        return;
+      }
+      onlineUser = result.data.user || null;
+      onlineUserLabel();
+      if (onlineUser) {
+        onlineStatus('ログイン成功！クラウドセーブを確認します…');
+        loadOnlineSaveOnce();
+        refreshOnlineRank();
+      }
+    }).catch(function (error) {
+      onlineStatus('認証エラー：' + error.message, true);
+    });
+  }
+  function queueOnlineSave() {
+    if (!onlineClient || !onlineUser) return;
+    clearTimeout(onlineSaveTimer);
+    onlineSaveTimer = setTimeout(saveOnlineNow, 5000);
+  }
+  function saveOnlineNow() {
+    if (!onlineClient || !onlineUser || onlineBusy) return Promise.resolve(false);
+    onlineBusy = true;
+    var snapshot = JSON.parse(JSON.stringify(S));
+    var profile = {
+      id: onlineUser.id,
+      username: String(S.name || (onlineUser.email || '').split('@')[0] || 'プレイヤー').slice(0, 16),
+      lifetime_total: Number(S.lifetimeTotal || S.total || 0),
+      rebirths: Number(S.rebirths || 0),
+      wave: Number(S.wave || 1),
+      updated_at: new Date().toISOString()
+    };
+    return onlineClient.from('game_saves').upsert({
+      user_id: onlineUser.id,
+      save_data: snapshot,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' }).then(function (saveResult) {
+      if (saveResult.error) throw saveResult.error;
+      return onlineClient.from('game_profiles').upsert(profile, { onConflict: 'id' });
+    }).then(function (profileResult) {
+      if (profileResult.error) throw profileResult.error;
+      onlineStatus('☁️ オンライン保存済み');
+      return true;
+    }).catch(function (error) {
+      onlineStatus('オンライン保存失敗：' + error.message, true);
+      return false;
+    }).finally(function () {
+      onlineBusy = false;
+    });
+  }
+  function loadOnlineSaveOnce() {
+    if (!onlineUser || onlineLoadStartedFor === onlineUser.id) return;
+    onlineLoadStartedFor = onlineUser.id;
+    loadOnlineSave();
+  }
+  function loadOnlineSave() {
+    if (!onlineReady() || !onlineUser) return;
+    onlineStatus('クラウドセーブを確認中…');
+    onlineClient.from('game_saves').select('save_data,updated_at')
+      .eq('user_id', onlineUser.id).maybeSingle()
+      .then(function (result) {
+        if (result.error) throw result.error;
+        if (!result.data || !result.data.save_data) {
+          onlineStatus('初回オンライン保存を作成します…');
+          return saveOnlineNow();
+        }
+        var savedAt = result.data.updated_at
+          ? new Date(result.data.updated_at).toLocaleString('ja-JP')
+          : '日時不明';
+        if (!window.confirm('クラウドセーブ（' + savedAt + '）が見つかりました。\\nクラウドのデータでこの端末を置き換えますか？\\n「キャンセル」なら、この端末のデータをクラウドへ保存します。')) {
+          return saveOnlineNow();
+        }
+        var cloud = result.data.save_data;
+        var merged = fresh();
+        Object.keys(merged).forEach(function (key) {
+          if (cloud[key] !== undefined) merged[key] = cloud[key];
+        });
+        S = merged;
+        setupWave(S.wave || 1, true);
+        recalc();
+        refresh();
+        updateRankUI();
+        onlineStatus('☁️ クラウドセーブを読み込みました');
+        return true;
+      }).catch(function (error) {
+        onlineStatus('クラウド読み込み失敗：' + error.message, true);
+      });
+  }
+  function refreshOnlineRank() {
+    if (!onlineClient) return;
+    $('online-rank-status').textContent = '読み込み中…';
+    onlineClient.from('game_profiles')
+      .select('id,username,lifetime_total,rebirths,wave')
+      .order('lifetime_total', { ascending: false })
+      .limit(50)
+      .then(function (result) {
+        if (result.error) throw result.error;
+        var body = $('online-rank-body');
+        body.innerHTML = '';
+        (result.data || []).forEach(function (row, index) {
+          var tr = document.createElement('tr');
+          tr.className = 'rank-row' + (onlineUser && row.id === onlineUser.id ? ' me' : '');
+          tr.innerHTML =
+            '<td>' + (index + 1) + '</td>' +
+            '<td>' + escapeHtml(row.username || 'プレイヤー') + '</td>' +
+            '<td>転生' + Number(row.rebirths || 0) + ' / W' + Number(row.wave || 1) + '</td>' +
+            '<td style="text-align:right;font-weight:700;">' + fmt(Number(row.lifetime_total || 0)) + '本</td>';
+          body.appendChild(tr);
+        });
+        if (!result.data || !result.data.length) {
+          body.innerHTML = '<tr><td colspan="4">まだプレイヤーがいません</td></tr>';
+        }
+        $('online-rank-status').textContent = (result.data || []).length + '人を表示';
+      }).catch(function (error) {
+        $('online-rank-status').textContent = '取得失敗：' + error.message;
+      });
+  }
+
+  $('online-signup').addEventListener('click', function () { onlineAuth('signup'); });
+  $('online-login').addEventListener('click', function () { onlineAuth('login'); });
+  $('online-logout').addEventListener('click', function () {
+    if (!onlineReady()) return;
+    onlineClient.auth.signOut().then(function (result) {
+      if (result.error) throw result.error;
+      onlineUser = null;
+      onlineLoadStartedFor = null;
+      onlineUserLabel();
+      onlineStatus('ログアウトしました');
+    }).catch(function (error) {
+      onlineStatus('ログアウト失敗：' + error.message, true);
+    });
+  });
+  $('online-sync').addEventListener('click', function () {
+    if (!onlineUser) { onlineStatus('先にログインしてください', true); return; }
+    saveOnlineNow();
+  });
+  $('online-rank-refresh').addEventListener('click', refreshOnlineRank);
+  connectOnline();
+
+  $('btn-save-name').addEventListener('click', function () {
+    var val = $('player-name').value.trim();
+    if (val) { S.name = val; save(); updateRankUI(); say('名前を「' + val + '」に変更しました'); }
+  });
+
+  $('btn-copy-code').addEventListener('click', function () {
+    var box = $('my-code');
+    box.select();
+    try {
+      navigator.clipboard.writeText(box.value);
+      say('📋 戦績コードをコピーしました！友達に送ろう！');
+    } catch (e) {
+      document.execCommand('copy');
+      say('📋 戦績コードをコピーしました！');
+    }
+  });
+
+  $('btn-add-friend').addEventListener('click', function () {
+    var raw = $('friend-code-in').value;
+    var f = decodeCode(raw);
+    if (!f) { say('⚠️ コードの形式が正しくありません'); return; }
+    S.friends = (S.friends || []).filter(function (x) { return x.name !== f.name; });
+    S.friends.push(f);
+    $('friend-code-in').value = '';
+    save();
+    updateRankUI();
+    Sound.playBuy('res');
+    say('🎉 ライバル「' + f.name + '」をランキングに登録しました！');
+  });
+
+  /* ---- 画面更新 ---- */
+  var hairEl = $('hair'), psEl = $('ps'), pcEl = $('pc'), soulsEl = $('souls'), godsEl = $('gods'),
+      nameEl = $('stagename'), progEl = $('prog'), progTrack = $('prog-track'), nextEl = $('next'), footEl = $('foot'), toastEl = $('toast');
+  var prevStage = 0, toastTimer = 0;
+
+  function stageIndex(t) {
+    var i = 0;
+    for (var k = 0; k < STAGES.length; k++) if (t >= STAGES[k].min) i = k;
+    return i;
+  }
+  function say(msg) {
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 4200);
+  }
+
+  function refresh() {
+    hairEl.textContent = fmt(S.hair);
+    psEl.textContent = fmtRate(PS);
+    pcEl.textContent = fmt(PC);
+    soulsEl.textContent = fmt(S.souls);
+    var gCnt = totalGods();
+    godsEl.textContent = fmt(gCnt);
+    $('rebirth-badge').textContent = '転生 ' + S.rebirths + '回';
+    $('god-badge').textContent = '神 ' + fmt(gCnt) + '体';
+
+    // バフ表示
+    $('buff-fever').hidden = !(feverTimer > 0);
+    if (feverTimer > 0) $('fever-sec').textContent = Math.ceil(feverTimer);
+    $('buff-cf').hidden = !(clickFrenzyTimer > 0);
+    if (clickFrenzyTimer > 0) $('cf-sec').textContent = Math.ceil(clickFrenzyTimer);
+
+    var bClick = 0, bFac = 0, bRes = 0, bGod = 0;
+    var feverMult = feverTimer > 0 ? 7 : 1;
+    var cfMult = clickFrenzyTimer > 0 ? 777 : 1;
+
+    refs.forEach(function (r) {
+      var d = r.d, poor, done = false;
+      if (r.kind === 'res') {
+        done = !!S.res[d.id];
+        poor = !done && S.hair < d.cost;
+        r.desc.textContent = d.desc;
+        if (done) { r.costPill.textContent = '習得済'; r.costSub.textContent = '発動中'; }
+        else {
+          r.costPill.innerHTML = fmt(d.cost) + '<small>本</small>';
+          r.costSub.textContent = poor ? 'あと ' + fmt(d.cost - S.hair) + '本' : '購入OK！';
+          if (!poor) bRes++;
+        }
+      } else if (r.kind === 'god') {
+        var glv = S.god[d.id] || 0;
+        var gc = Math.ceil(d.baseCost * Math.pow(d.grow, glv));
+        poor = S.hair < gc;
+        r.badge.textContent = glv + '柱';
+        r.desc.textContent = d.desc + '（現在 ' + fmt(Math.pow(d.mult, glv)) + '倍）';
+        r.costPill.innerHTML = fmt(gc) + '<small>本</small>';
+        r.costSub.textContent = poor ? 'あと ' + fmt(gc - S.hair) + '本' : '招来OK！';
+        if (!poor) bGod++;
+      } else if (r.kind === 'soul') {
+        var lv = S.sskill[d.id] || 0;
+        var isMax = (d.id === 's5' && lv >= 10);
+        var c = Math.ceil(d.base * Math.pow(d.grow, lv));
+        poor = !isMax && S.souls < c;
+        done = isMax;
+        r.badge.textContent = isMax ? 'MAX' : 'Lv.' + lv;
+        r.desc.textContent = d.desc;
+        if (isMax) {
+          r.costPill.textContent = '最大Lv';
+          r.costSub.textContent = '毎秒20回クリック';
+        } else {
+          r.costPill.innerHTML = fmt(c) + '<small>魂</small>';
+          r.costSub.textContent = poor ? '魂不足' : '強化OK！';
+        }
+      } else if (r.kind === 'bskill') {
+        var lv = S.bskill[d.id] || 0;
+        var c = Math.ceil(d.base * Math.pow(d.grow, lv));
+        poor = S.hair < c;
+        r.badge.textContent = 'Lv.' + lv;
+        r.desc.textContent = d.desc;
+        r.costPill.innerHTML = fmt(c) + '<small>本</small>';
+        r.costSub.textContent = poor ? 'あと ' + fmt(c - S.hair) + '本' : '強化OK！';
+      } else {
+        var lv = (r.kind === 'click' ? S.click : S.fac)[d.id] || 0;
+        var count = getBuyCount(d.base, d.grow, lv);
+        var c = bulkCost(d.base, d.grow, lv, count);
+        var mMult = milestoneMult(lv);
+        var nextM = nextMilestone(lv);
+        poor = S.hair < c;
+        r.badge.textContent = 'Lv.' + lv;
+        if (r.multBadge) {
+          r.multBadge.textContent = mMult > 1 ? '×' + fmt(mMult) : '';
+          r.multBadge.style.display = mMult > 1 ? 'inline-block' : 'none';
+        }
+        if (r.mileHint) {
+          r.mileHint.textContent = '次の2倍ボーナスまで: あと ' + (nextM - lv) + ' Lv（Lv.' + nextM + '）';
+        }
+        var baseMultAll = SOUL_MULT * GOD_MULT * ACH_MULT;
+        r.desc.textContent = r.kind === 'click'
+          ? '1クリック +' + fmt(d.add * mMult * CM * baseMultAll * feverMult * cfMult * count) + '本'
+          : '毎秒 +' + fmtRate(d.rate * mMult * FM * baseMultAll * feverMult * count) + '本';
+        r.costPill.innerHTML = fmt(c) + '<small>本</small>';
+        r.costSub.textContent = poor ? 'あと ' + fmt(c - S.hair) + '本' : count + '個購入！';
+        if (!poor) { if (r.kind === 'click') bClick++; else bFac++; }
+      }
+      r.el.classList.toggle('poor', poor);
+      r.el.classList.toggle('done', done);
+    });
+
+    $('badge-click').textContent = bClick > 0 ? bClick : '';
+    $('badge-fac').textContent = bFac > 0 ? bFac : '';
+    $('badge-res').textContent = bRes > 0 ? bRes : '';
+    $('badge-god').textContent = bGod > 0 ? bGod : '';
+
+    // 神育成カード更新
+    $('god-count-txt').textContent = fmt(gCnt) + '体';
+    $('god-mult-txt').textContent = fmt(GOD_MULT) + '倍';
+    $('ach-count-txt').textContent = unlockedAchCount() + ' / ' + ACHIEVEMENTS.length;
+
+    // バトルUI更新
+    $('wave-num').textContent = S.wave;
+    $('my-atk').textContent = fmt(BATTLE_ATK);
+    $('my-def').textContent = Math.round(BATTLE_DEF * 100) + '%';
+    $('my-hp-bar').style.width = Math.max(0, Math.min(100, (S.myHp / S.myMaxHp) * 100)) + '%';
+    $('my-hp-txt').textContent = fmt(S.myHp) + ' / ' + fmt(S.myMaxHp);
+    $('en-hp-bar').style.width = Math.max(0, Math.min(100, (S.enemyHp / S.enemyMaxHp) * 100)) + '%';
+    $('en-hp-txt').textContent = fmt(Math.max(0, S.enemyHp)) + ' / ' + fmt(S.enemyMaxHp);
+    refreshBattleUpgrades();
+    if(currentTab === 'adventure') renderAdventure();
+
+    // 転生UI更新
+    var gain = calcSoulGain();
+    $('soul-cur').textContent = fmt(S.souls);
+    $('soul-gain').textContent = fmt(gain);
+    $('soul-bonus').textContent = fmt(SOUL_MULT) + '倍';
+    $('badge-rebirth').textContent = gain > 0 ? '!' : '';
+    var rBtn = $('btn-do-rebirth');
+    rBtn.disabled = gain <= 0;
+    rBtn.textContent = gain > 0
+      ? '✨ 毛根転生を実行して +' + fmt(gain) + ' 魂を獲得！'
+      : '✨ 毛根転生（今周回の発毛 100万本で解放）';
+
+    // 左のステージゲージ
+    var idx = stageIndex(S.total);
+    nameEl.textContent = STAGES[idx].name;
+    progTrack.classList.toggle('legend', idx >= 10);
+    $('my-fighter').textContent = idx >= 15 ? '🪷' : idx >= 7 ? '🦁' : idx >= 5 ? '🧔' : '🙂';
+    if (idx < STAGES.length - 1) {
+      var lo = Math.log10(1 + STAGES[idx].min), hi = Math.log10(1 + STAGES[idx + 1].min);
+      var p = (Math.log10(1 + S.total) - lo) / (hi - lo);
+      progEl.style.width = Math.max(0, Math.min(1, p)) * 100 + '%';
+      nextEl.textContent = '「' + STAGES[idx + 1].name + '」まで あと ' + fmt(Math.max(0, STAGES[idx + 1].min - S.total)) + '本';
+    } else {
+      progEl.style.width = '100%';
+      nextEl.textContent = '仏教の彼方・すべての桁を超越した永遠の毛量！';
+    }
+
+    if (idx > prevStage) {
+      say('🎉 「' + STAGES[idx].name + '」に進化しました！');
+      Sound.playStageUp();
+    }
+    prevStage = idx;
+    footEl.textContent = '生涯発毛 ' + fmt(S.lifetimeTotal) + '本 / クリック ' + S.clicks.toLocaleString('ja-JP') + '回';
+  }
+
+  /* ---- クリック処理 ---- */
+  var hw = $('hw'), head = $('head'), sq = 0, bumpTimer = 0;
+  function pop(txt, x, y, crit, frenzy) {
+    var d = document.createElement('div');
+    d.className = 'pop' + (frenzy ? ' frenzy' : crit ? ' crit' : '');
+    d.textContent = txt;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    hw.appendChild(d);
+    setTimeout(function () { d.remove(); }, 900);
+
+    var rip = document.createElement('div');
+    rip.className = 'ripple' + (crit ? ' crit' : '');
+    rip.style.width = '64px';
+    rip.style.height = '64px';
+    rip.style.left = x + 'px';
+    rip.style.top = y + 'px';
+    hw.appendChild(rip);
+    setTimeout(function () { rip.remove(); }, 600);
+  }
+
+  function triggerHeadClick(x, y, silent) {
+    var crit = Math.random() < CRIT_RATE;
+    var g = PC * (crit ? CRIT_MULT : 1);
+    S.hair += g; S.total += g; S.lifetimeTotal += g; S.clicks++;
+    sq = 1;
+
+    if (!silent) {
+      if (crit) Sound.playCrit(); else Sound.playClick();
+    }
+    hairEl.classList.add('bump');
+    clearTimeout(bumpTimer);
+    bumpTimer = setTimeout(function () { hairEl.classList.remove('bump'); }, 90);
+    pop((clickFrenzyTimer > 0 ? '⚡777倍! +' : crit ? '✨会心! +' : '+') + fmt(g), x, y - 10, crit, clickFrenzyTimer > 0);
+  }
+
+  head.addEventListener('click', function (e) {
+    var r = hw.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    if (!e.clientX && !e.clientY) { x = r.width / 2; y = r.height * 0.3; }
+    x += (Math.random() - 0.5) * 20;
+    triggerHeadClick(x, y, false);
+  });
+
+  /* ---- キャラクター描画 ---- */
+  var cv = $('cv'), ctx = cv.getContext('2d'), K = 1;
+  var cs = getComputedStyle(document.documentElement);
+  function tok(n) { return cs.getPropertyValue(n).trim(); }
+  var C = { skin: tok('--skin'), skin2: tok('--skin2'), hair: tok('--hair'), shirt: tok('--shirt'), ink: tok('--ink') };
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || W;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(w * dpr * H / W);
+    K = cv.width / W;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+  resize();
+
+  function rng(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var R = rng(20261211), seeds = [];
+  while (seeds.length < MAX) {
+    var a = Math.PI * (1.04 + 0.92 * R());
+    var r = 0.5 + 0.5 * Math.sqrt(R());
+    var px = CX + RX * r * Math.cos(a), py = CY + RY * r * Math.sin(a);
+    if (py < CY - 42) seeds.push({ px: px, py: py, a: a, l: 0.6 + 0.8 * R(), o: R() * 6.28, d: (R() - 0.5) * 0.9 });
+  }
+
+  function draw(now) {
+    var c = ctx, idx = stageIndex(S.total), lg = Math.log10(1 + S.total);
+    var n = Math.floor(Math.min(MAX, lg * MAX / 10));
+    var L = 8 + Math.min(72, lg * 6.5) + Math.max(0, idx - 8) * 10;
+    c.setTransform(K, 0, 0, K, 0, 0);
+    c.clearRect(0, 0, W, H);
+    c.save();
+    c.translate(CX, 360); c.scale(1 + 0.045 * sq, 1 - 0.075 * sq); c.translate(-CX, -360);
+
+    // 成長段階に応じて背景が地上→宇宙へ広がる
+    if (idx >= 18) {
+      var space = c.createLinearGradient(0,0,0,H); space.addColorStop(0,'#080d2b'); space.addColorStop(1,'#263b72');
+      c.fillStyle = space; c.fillRect(0,0,W,H);
+      for (var st=0; st<46; st++) { var sx=(st*79+23)%W, sy=(st*137+11)%H; c.fillStyle='rgba(255,255,255,'+(0.25+(st%4)*.16)+')'; c.beginPath(); c.arc(sx,sy,st%9===0?1.8:0.8,0,6.2832); c.fill(); }
+      if (idx >= 18) { c.fillStyle='#d7d9e8'; c.beginPath(); c.arc(286,68,25,0,6.2832); c.fill(); c.fillStyle='rgba(35,48,92,.18)'; c.beginPath(); c.arc(279,61,8,0,6.2832); c.fill(); }
+    } else if (idx >= 13) {
+      var sky=c.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#243c73'); sky.addColorStop(1,'#f0a66d'); c.fillStyle=sky; c.fillRect(0,0,W,H);
+    }
+
+    // 神の光輪・オーラ演出
+    if (idx >= 11 || totalGods() > 0) {
+      c.save();
+      var auraGrad = c.createRadialGradient(CX, CY - 20, 40, CX, CY - 20, 175);
+      auraGrad.addColorStop(0, 'hsla(' + ((now / 15) % 360).toFixed(0) + ', 90%, 60%, 0.45)');
+      auraGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      c.fillStyle = auraGrad;
+      c.beginPath();
+      c.arc(CX, CY - 20, 175, 0, 6.2832);
+      c.fill();
+      c.restore();
+    }
+
+    c.fillStyle = C.shirt;
+    c.beginPath(); c.moveTo(40, H); c.quadraticCurveTo(60, 335, CX - 45, 325);
+    c.lineTo(CX + 45, 325); c.quadraticCurveTo(300, 335, 320, H); c.closePath(); c.fill();
+    c.fillStyle = C.skin2; c.fillRect(CX - 32, 300, 64, 40);
+
+    c.fillStyle = C.skin;
+    [-1, 1].forEach(function (s) {
+      c.beginPath(); c.ellipse(CX + s * (RX - 2), CY + 12, 15, 25, 0, 0, 6.2832); c.fill();
+    });
+    var g = c.createRadialGradient(CX - 30, CY - 50, 10, CX, CY, 160);
+    g.addColorStop(0, C.skin); g.addColorStop(1, C.skin2);
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(CX, CY, RX, RY, 0, 0, 6.2832); c.fill();
+
+    var shine = Math.max(0, 1 - n / 80);
+    if (shine > 0) {
+      c.save(); c.globalAlpha = 0.6 * shine; c.fillStyle = '#ffffff';
+      c.beginPath(); c.ellipse(CX - 34, CY - 88, 36, 13, -0.45, 0, 6.2832); c.fill();
+      c.beginPath(); c.ellipse(CX + 14, CY - 106, 8, 4, -0.2, 0, 6.2832); c.fill();
+      c.restore();
+    }
+
+    var blink = (now % 4200) < 130;
+    c.fillStyle = C.ink; c.strokeStyle = C.ink; c.lineCap = 'round'; c.lineWidth = 4;
+    [-1, 1].forEach(function (s) {
+      c.beginPath(); c.ellipse(CX + s * 38, CY + 8, 5.5, blink ? 1 : 6.5, 0, 0, 6.2832); c.fill();
+      c.beginPath();
+      if (idx <= 1) { c.moveTo(CX + s * 54, CY - 6); c.lineTo(CX + s * 26, CY - 20); }
+      else if (idx <= 3) { c.moveTo(CX + s * 52, CY - 14); c.lineTo(CX + s * 26, CY - 14); }
+      else { c.moveTo(CX + s * 52, CY - 12); c.quadraticCurveTo(CX + s * 39, CY - 26, CX + s * 26, CY - 12); }
+      c.stroke();
+    });
+    c.beginPath();
+    if (idx <= 1) { c.moveTo(CX - 24, CY + 64); c.quadraticCurveTo(CX, CY + 46, CX + 24, CY + 64); }
+    else if (idx <= 3) { c.moveTo(CX - 20, CY + 56); c.lineTo(CX + 20, CY + 56); }
+    else { c.moveTo(CX - 28, CY + 50); c.quadraticCurveTo(CX, CY + 82, CX + 28, CY + 50); }
+    c.stroke();
+
+    var cap = Math.max(0, Math.min(1, (n - 350) / 350));
+    var col = idx >= 15
+      ? 'hsl(' + ((now / 12) % 360).toFixed(0) + ' 90% 55%)'
+      : idx >= 8
+        ? 'hsl(' + ((now / 30) % 360).toFixed(0) + ' 75% 45%)'
+        : idx === 7 ? '#b5791c' : C.hair;
+    if (cap > 0) {
+      c.save(); c.globalAlpha = cap * 0.92; c.fillStyle = col;
+      c.beginPath(); c.ellipse(CX, CY - 25, RX + 10, RY - 10, 0, Math.PI * 1.07, Math.PI * 1.93);
+      c.closePath(); c.fill(); c.restore();
+    }
+    if (n > 0) {
+      c.strokeStyle = col; c.lineWidth = Math.min(4.2, 1.3 + idx * 0.18);
+      c.beginPath();
+      for (var i = 0; i < n; i++) {
+        var s = seeds[i], ang = s.a + s.d, len = L * s.l;
+        var sway = Math.sin(now / 900 + s.o) * (2 + len / 30);
+        var x2 = s.px + Math.cos(ang) * len + sway;
+        var y2 = s.py + Math.sin(ang) * len + Math.max(0, len - 40) * 0.5 * Math.abs(Math.cos(ang));
+        c.moveTo(s.px, s.py);
+        c.quadraticCurveTo(s.px + Math.cos(ang) * len * 0.5 + sway * 0.5, s.py + Math.sin(ang) * len * 0.5, x2, y2);
+      }
+      c.stroke();
+    }
+    // 高段階では髪が画面上端を突き抜け、月・宇宙へ伸びていく
+    if (idx >= 7) {
+      var strands = Math.min(34, 8 + (idx - 7) * 3);
+      var reach = Math.min(330, 42 + (idx - 7) * 28 + Math.max(0,lg-10)*5);
+      c.save(); c.lineCap='round'; c.lineWidth=Math.min(7,2.2+(idx-7)*.22);
+      for (var h=0; h<strands; h++) {
+        var bx=CX-88+(h/(strands-1))*176, sway=Math.sin(now/700+h*1.7)* (5+idx*.7);
+        var hue=idx>=18?(190+h*3)%360:idx>=13?(205+h*2)%360:idx>=10?((now/25+h*9)%360):32;
+        c.strokeStyle=idx>=10?'hsl('+hue+' 78% 62%)':(idx>=7?'#7a4b1e':C.hair);
+        c.globalAlpha=.72+(h%3)*.09;
+        c.beginPath(); c.moveTo(bx,CY-RY+8);
+        c.bezierCurveTo(bx-18+sway,CY-RY-reach*.35,bx+22-sway,CY-RY-reach*.72,bx+sway,CY-RY-reach);
+        c.stroke();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+
+  /* ---- メインループ ---- */
+  var last = performance.now(), uiAcc = 0, saveAcc = 0, battleAcc = 0, autoClickAcc = 0, goldenAcc = 0, pestAcc = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    if(S.adventure){var aa=adv();aa.stats.playSeconds=(aa.stats.playSeconds||0)+dt;refreshEnergy();if(!aa.event || aa.event.expires<=Date.now()){if(Math.random()<dt/420)eventStart();}}
+
+    if (feverTimer > 0) {
+      feverTimer -= dt;
+      if (feverTimer <= 0) {
+        feverTimer = 0;
+        document.body.classList.remove('fever-mode');
+        say('✨ 黄金フィーバーが終了しました');
+      }
+    }
+    if (clickFrenzyTimer > 0) {
+      clickFrenzyTimer -= dt;
+      if (clickFrenzyTimer <= 0) {
+        clickFrenzyTimer = 0;
+        document.body.classList.remove('click-frenzy-mode');
+        say('⚡ クリック狂乱が終了しました');
+      }
+    }
+
+    if (PS > 0) {
+      var g = PS * dt;
+      S.hair += g; S.total += g; S.lifetimeTotal += g;
+    }
+
+    var s5 = S.sskill.s5 || 0;
+    if (s5 > 0) {
+      var cps = Math.min(20, s5 * 2);
+      autoClickAcc += dt;
+      if (autoClickAcc >= 1 / cps) {
+        autoClickAcc = 0;
+        var r = hw.getBoundingClientRect();
+        triggerHeadClick(r.width * (0.3 + Math.random() * 0.4), r.height * 0.32, true);
+      }
+    }
+
+    goldenAcc += dt;
+    var s6 = S.sskill.s6 || 0;
+    var goldenInterval = Math.max(20, 45 - s6 * 3);
+    if (goldenAcc >= goldenInterval) {
+      goldenAcc = 0;
+      if (Math.random() < 0.72) spawnGoldenHair();
+    }
+
+    if (S.res.r13) {
+      pestAcc += dt;
+      if (pestAcc >= 18) {
+        pestAcc = 0;
+        spawnPest();
+      }
+    }
+
+    if (autoBattle) {
+      battleAcc += dt;
+      if (battleAcc >= 0.75) { battleAcc = 0; doBattleTurn(); }
+    }
+
+    sq = reduce ? 0 : Math.max(0, sq - dt * 5);
+    uiAcc += dt;
+    if (uiAcc >= 0.12) { uiAcc = 0; recalc(); refresh(); }
+    saveAcc += dt;
+    if (saveAcc >= 5) { saveAcc = 0; save(); }
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- リセット ---- */
+  var resetBtn = $('reset'), armed = false;
+  resetBtn.addEventListener('click', function () {
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = 'もう一度押すと転生・神データも含め全て消えます';
+      setTimeout(function () { armed = false; resetBtn.textContent = 'セーブデータを完全初期化'; }, 4000);
+      return;
+    }
+    armed = false;
+    resetBtn.textContent = 'セーブデータを完全初期化';
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = fresh(); setupWave(1, false); prevStage = 0; recalc(); refresh();
+    say('完全初期化しました');
+  });
+
+  document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+  window.addEventListener('pagehide', save);
+
+  load();
+  var advInit=adv();
+  var todayKey=new Date().toISOString().slice(0,10);
+  if(advInit.loginDay!==todayKey){var prevDate=new Date();prevDate.setDate(prevDate.getDate()-1);var prevKey=prevDate.toISOString().slice(0,10);advInit.loginStreak=advInit.loginDay===prevKey?(advInit.loginStreak||0)+1:1;advInit.loginDay=todayKey;advInit.loginClaimed=false;}
+  setupWave(S.wave || 1, true);
+  recalc();
+  prevStage = stageIndex(S.total);
+  refresh();
+  updateRankUI();
+  if (offlineMsg) say(offlineMsg);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
